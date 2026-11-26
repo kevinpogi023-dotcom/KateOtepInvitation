@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Dancing+Script:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261120a">
+    <link rel="stylesheet" href="style.css?v=20261127a">
     <script>
         /* Screens wider than 1920px show the 1920 layout scaled up to fill
            the screen, so every section looks the same as on a 1920 screen. */
@@ -158,6 +158,67 @@
 
     <!-- Our Story Section -->
       <section id="story" class="section-dark">
+        <!-- Our story as a scrapbook collage: one layout for desktops (901px
+             and up) and one for phones and tablets, each scaled to the screen
+             width. The polaroids are buttons that open a larger view. -->
+        <div class="love-collage">
+            <div class="love-collage-heading">
+                <h2 class="love-collage-title"><span>Our</span> <span>Love Story</span></h2>
+                <p class="love-collage-subtitle">It all started<br>when we both<br>met online</p>
+            </div>
+
+            <!-- phone/tablet decorations -->
+            <img src="compressedimages/love-story/lace-left.png" alt="" class="love-collage-piece love-collage-m-only love-collage-lace-left" width="384" height="572" loading="lazy" decoding="async">
+            <img src="compressedimages/love-story/lace-right.png" alt="" class="love-collage-piece love-collage-m-only love-collage-lace-right" width="420" height="552" loading="lazy" decoding="async">
+
+            <img src="compressedimages/love-story/stamp.png" alt="" class="love-collage-piece love-collage-stamp" width="606" height="728" loading="lazy" decoding="async">
+
+            <!-- the polaroids, in date order (also the order of the larger view) -->
+            <button type="button" class="love-collage-piece love-collage-card love-collage-first-date" aria-label="First date, February 2020">
+                <img src="compressedimages/love-story/first-date.png" alt="" width="340" height="480" loading="lazy" decoding="async">
+            </button>
+            <button type="button" class="love-collage-piece love-collage-card love-collage-officially-together" aria-label="Officially together, September 2020">
+                <img src="compressedimages/love-story/officially-together.png" alt="" width="411" height="498" loading="lazy" decoding="async">
+            </button>
+            <button type="button" class="love-collage-piece love-collage-card love-collage-out-of-town" aria-label="First trip out of town, March 2021">
+                <img src="compressedimages/love-story/out-of-town.png" alt="" width="366" height="468" loading="lazy" decoding="async">
+            </button>
+            <button type="button" class="love-collage-piece love-collage-card love-collage-second-anniv" aria-label="Second anniversary, September 2022">
+                <picture>
+                    <source media="(max-width: 900px)" srcset="compressedimages/love-story/second-anniv-plain.png" width="331" height="415">
+                    <img src="compressedimages/love-story/second-anniv.png" alt="" width="454" height="446" loading="lazy" decoding="async">
+                </picture>
+            </button>
+            <button type="button" class="love-collage-piece love-collage-card love-collage-third-anniv" aria-label="Third anniversary, September 2023">
+                <picture>
+                    <source media="(max-width: 900px)" srcset="compressedimages/love-story/third-anniv-plain.png" width="282" height="327">
+                    <img src="compressedimages/love-story/third-anniv.png" alt="" width="369" height="360" loading="lazy" decoding="async">
+                </picture>
+            </button>
+            <button type="button" class="love-collage-piece love-collage-card love-collage-out-of-country" aria-label="First trip out of the country, May 2024">
+                <img src="compressedimages/love-story/out-of-country.png" alt="" width="390" height="481" loading="lazy" decoding="async">
+            </button>
+            <button type="button" class="love-collage-piece love-collage-card love-collage-fourth-anniv" aria-label="Fourth anniversary, September 2024">
+                <img src="compressedimages/love-story/fourth-anniv.png" alt="" width="416" height="521" loading="lazy" decoding="async">
+            </button>
+            <button type="button" class="love-collage-piece love-collage-card love-collage-proposal" aria-label="The proposal, September 2025">
+                <picture>
+                    <source media="(max-width: 900px)" srcset="compressedimages/love-story/proposal-plain.png" width="405" height="571">
+                    <img src="compressedimages/love-story/proposal.png" alt="" width="438" height="603" loading="lazy" decoding="async">
+                </picture>
+            </button>
+
+            <!-- phone/tablet flowers (on desktops they are part of the cards) -->
+            <img src="compressedimages/love-story/hydrangea.png" alt="" class="love-collage-piece love-collage-m-only love-collage-hydrangea-top" width="159" height="147" loading="lazy" decoding="async">
+            <img src="compressedimages/love-story/gardenia.png" alt="" class="love-collage-piece love-collage-m-only love-collage-gardenia" width="178" height="184" loading="lazy" decoding="async">
+            <img src="compressedimages/love-story/hydrangea.png" alt="" class="love-collage-piece love-collage-m-only love-collage-hydrangea-bottom" width="159" height="147" loading="lazy" decoding="async">
+
+            <p class="love-collage-closing">
+                <span class="love-collage-closing-gold">On Feb 6, 2027, seven years after our first date,</span>
+                <span class="love-collage-closing-green">we&rsquo;ll finally say &ldquo;I do&rdquo; and begin our next <br class="love-collage-m-break">chapter together.</span>
+            </p>
+        </div>
+
         <div class="container">
             <h2 class="our-love-story-title">
                 <span class="ols-initial">O</span><span class="ols-rest">ur</span>&nbsp;
@@ -244,6 +305,20 @@
             </div>
         </div>
     </section>
+
+    <!-- Our Story: larger view of a polaroid (opened by tapping one) -->
+    <div class="story-viewer" id="storyViewer" hidden>
+        <div class="story-viewer-backdrop" data-viewer-close></div>
+        <div class="story-viewer-dialog" role="dialog" aria-modal="true" aria-label="Our love story photos">
+            <button type="button" class="story-viewer-close" data-viewer-close aria-label="Close">&times;</button>
+            <button type="button" class="story-viewer-nav story-viewer-prev" aria-label="Previous photo">&#8249;</button>
+            <figure class="story-viewer-figure">
+                <img class="story-viewer-img" src="data:," alt="">
+                <figcaption class="story-viewer-count" aria-live="polite"></figcaption>
+            </figure>
+            <button type="button" class="story-viewer-nav story-viewer-next" aria-label="Next photo">&#8250;</button>
+        </div>
+    </div>
 
     <!-- Event Section -->
     <section id="event">
@@ -349,7 +424,7 @@
                     </div>
                     <div class="entourage-col">
                         <p class="entourage-name">Mrs. Dawn Page-Miranda</p>
-                        <p class="entourage-name">Mrs. Webenda D. Dabuco</p>
+                        <p class="entourage-name">Mrs. Webena D. Dabuco</p>
                         <p class="entourage-name">Mrs. Heide Ong-Traya</p>
                         <p class="entourage-name">Ms. Malou Bautista</p>
                         <p class="entourage-name">Mrs. Donna Marcela Soriano</p>
@@ -895,6 +970,6 @@
     <!-- Page scrollbar: shows while scrolling up, hides while scrolling down (main.js) -->
     <div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
 
-    <script src="main.js?v=20261117b"></script>
+    <script src="main.js?v=20261126c"></script>
 </body>
 </html>

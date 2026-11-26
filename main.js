@@ -219,12 +219,14 @@
     const FAST_FORWARD_MS = 600;
 
     function finishGateText() {
-        const running = [];
-        gate.querySelectorAll(GATE_TEXT).forEach(function(el) {
-            if (!el.getAnimations) return;
-            el.getAnimations().forEach(function(anim) {
-                if (anim.playState !== 'finished') running.push(anim);
-            });
+        // The typing reveals run on each line's ::after cover, which
+        // el.getAnimations() leaves out, so look through all of the page's
+        // animations for the ones on these lines (or their covers).
+        if (!document.getAnimations) return Promise.resolve();
+        const lines = Array.from(gate.querySelectorAll(GATE_TEXT));
+        const running = document.getAnimations().filter(function(anim) {
+            const target = anim.effect && anim.effect.target;
+            return target && lines.indexOf(target) !== -1 && anim.playState !== 'finished';
         });
         if (!running.length) return Promise.resolve();
 
@@ -1317,6 +1319,9 @@ document.addEventListener('DOMContentLoaded', function() {
         '#story .story-started-title',
         '#story .story-col',
         '#story .story-carousel-outer',
+        '#story .love-collage-heading',
+        '#story .love-collage-piece',
+        '#story .love-collage-closing',
         '#event .big-day-title',
         '#event .sched-item',
         '#event .sched-card-wrapper',
@@ -1885,4 +1890,96 @@ document.addEventListener('animationend', function(e) {
         ticking = true;
         requestAnimationFrame(update);
     }, { passive: true });
+})();
+
+// ============================================
+// Our Story collage: tap or click a polaroid to see it larger. The arrows,
+// the left/right keys and a swipe move through the polaroids in date order;
+// Esc, the close button or a tap outside the photo closes the view.
+// ============================================
+(function() {
+    const cards = Array.from(document.querySelectorAll('.love-collage-card'));
+    const viewer = document.getElementById('storyViewer');
+    if (!cards.length || !viewer) return;
+
+    const root = document.documentElement;
+    const img = viewer.querySelector('.story-viewer-img');
+    const count = viewer.querySelector('.story-viewer-count');
+    const closeBtn = viewer.querySelector('.story-viewer-close');
+    const prevBtn = viewer.querySelector('.story-viewer-prev');
+    const nextBtn = viewer.querySelector('.story-viewer-next');
+    let index = 0;
+    let opener = null;
+    let hideTimer = null;
+
+    function show(i) {
+        index = (i + cards.length) % cards.length;
+        // the picture the card is showing (phones get the cards without flowers)
+        const photo = cards[index].querySelector('img');
+        img.src = photo.currentSrc || photo.src;
+        img.alt = cards[index].getAttribute('aria-label') || '';
+        count.textContent = (index + 1) + ' / ' + cards.length;
+    }
+
+    function open(i) {
+        clearTimeout(hideTimer);
+        opener = cards[i];
+        show(i);
+        viewer.hidden = false;
+        root.classList.add('story-viewer-open');
+        void viewer.offsetWidth; // start the fade from transparent
+        viewer.classList.add('is-open');
+        closeBtn.focus({ preventScroll: true });
+    }
+
+    function close() {
+        if (viewer.hidden || !viewer.classList.contains('is-open')) return;
+        viewer.classList.remove('is-open');
+        root.classList.remove('story-viewer-open');
+        hideTimer = setTimeout(function() { viewer.hidden = true; }, 250);
+        if (opener) opener.focus({ preventScroll: true });
+    }
+
+    cards.forEach(function(card, i) {
+        card.addEventListener('click', function() { open(i); });
+    });
+    prevBtn.addEventListener('click', function() { show(index - 1); });
+    nextBtn.addEventListener('click', function() { show(index + 1); });
+    viewer.addEventListener('click', function(e) {
+        if (e.target.closest('[data-viewer-close]')) close();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (viewer.hidden) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            close();
+        } else if (e.key === 'ArrowLeft') {
+            show(index - 1);
+        } else if (e.key === 'ArrowRight') {
+            show(index + 1);
+        } else if (e.key === 'Tab') {
+            // keep keyboard focus on the viewer's buttons while it is open
+            const buttons = [closeBtn, prevBtn, nextBtn];
+            const at = buttons.indexOf(document.activeElement);
+            e.preventDefault();
+            buttons[(at + (e.shiftKey ? buttons.length - 1 : 1) + buttons.length) % buttons.length].focus();
+        }
+    });
+
+    // swipe left/right to move to the next/previous polaroid
+    let startX = null;
+    let startY = null;
+    viewer.addEventListener('touchstart', function(e) {
+        if (e.touches.length !== 1) { startX = null; return; }
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+    }, { passive: true });
+    viewer.addEventListener('touchend', function(e) {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        startX = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) show(index + (dx < 0 ? 1 : -1));
+    });
 })();
