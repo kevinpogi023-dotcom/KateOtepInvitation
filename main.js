@@ -1983,3 +1983,100 @@ document.addEventListener('animationend', function(e) {
         if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) show(index + (dx < 0 ? 1 : -1));
     });
 })();
+
+// ============================================
+// Phones: scale "Joseph & Kate" so it is almost as wide (97%) as the
+// "You're invited to celebrate the wedding of" line above it. The names keep
+// their look; only their size changes (style.css applies --names-fit).
+// ============================================
+(function() {
+    const names = document.querySelector('#hero .couple-names');
+    const welcome = document.querySelector('#hero .welcome-text');
+    if (!names || !welcome) return;
+    const phone = window.matchMedia('(max-width: 480px)');
+
+    function inkWidth(el) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const rects = Array.from(range.getClientRects()).filter(function(r) { return r.width > 0; });
+        if (!rects.length) return 0;
+        return Math.max.apply(null, rects.map(function(r) { return r.right; })) -
+               Math.min.apply(null, rects.map(function(r) { return r.left; }));
+    }
+
+    function fit() {
+        if (!phone.matches) {
+            names.style.removeProperty('--names-fit');
+            return;
+        }
+        const current = parseFloat(getComputedStyle(names).scale) || 1;
+        const natural = inkWidth(names) / current;
+        const target = inkWidth(welcome) * 0.97;
+        if (natural > 0 && target > 0) names.style.setProperty('--names-fit', (target / natural).toFixed(4));
+    }
+
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    window.addEventListener('load', fit);
+    window.addEventListener('resize', fit);
+})();
+
+// ============================================
+// Entourage on phones: move the Flower Girls into the free space under the
+// Groomsmen (and back to the bearers on wider screens, where the CSS lays
+// them out under the Ring, Coin and Bible Bearers).
+// ============================================
+(function() {
+    const flower = document.querySelector('.entourage-bearers .eb-flower');
+    const groomsmen = Array.from(document.querySelectorAll('#party .entourage-role')).find(function(h) {
+        return h.textContent.trim() === 'Groomsmen';
+    });
+    if (!flower || !groomsmen) return;
+    const home = flower.parentElement;
+    const groomsmenCol = groomsmen.parentElement;
+    const phone = window.matchMedia('(max-width: 480px)');
+
+    function place() {
+        if (phone.matches) {
+            if (flower.parentElement !== groomsmenCol) groomsmenCol.appendChild(flower);
+            flower.classList.add('eb-flower-in-groomsmen');
+        } else {
+            if (flower.parentElement !== home) home.appendChild(flower);
+            flower.classList.remove('eb-flower-in-groomsmen');
+        }
+    }
+
+    place();
+    if (phone.addEventListener) phone.addEventListener('change', place);
+    else if (phone.addListener) phone.addListener(place);
+})();
+
+// ============================================
+// Phones and tablets: the Our Story closing lines use the same font, weight,
+// text size and letter spacing as the schedule's "WEDDING CEREMONY" labels.
+// ============================================
+(function() {
+    const closing = document.querySelector('.love-collage-closing');
+    const label = document.querySelector('.sched-name');
+    if (!closing || !label) return;
+    const small = window.matchMedia('(max-width: 900px)');
+
+    function match() {
+        if (!small.matches) {
+            closing.style.removeProperty('--closing-size');
+            closing.style.removeProperty('--closing-spacing');
+            closing.style.removeProperty('--closing-font');
+            closing.style.removeProperty('--closing-weight');
+            return;
+        }
+        const s = getComputedStyle(label);
+        closing.style.setProperty('--closing-size', s.fontSize);
+        closing.style.setProperty('--closing-spacing', s.letterSpacing);
+        closing.style.setProperty('--closing-font', s.fontFamily);
+        closing.style.setProperty('--closing-weight', s.fontWeight);
+    }
+
+    match();
+    window.addEventListener('resize', match);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(match);
+})();

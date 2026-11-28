@@ -7175,7 +7175,7 @@ footer {
     #registry {
         padding: 0;
         background-size: 160% auto;
-        background-position: 10%;
+        background-position: 36%;  /* couple in the middle of the screen */
     }
     .registry-content {
         gap: 2rem;
@@ -12206,10 +12206,9 @@ html:not(.code-ok) #invitation-gate *::after {
 }
 
 /* ============================================
-   Desktop navbar (901px and up): the same dark olive-brown words with a soft
-   cream glow as the phone tab bar, turning light (.on-dark, main.js) over
-   dark sections. RSVP is a plain link like the others (the gold button is
-   kept for tablets).
+   Desktop navbar (901px and up): white words with a soft dark shadow on
+   every section (the phone tab bar keeps its own dark/light colours). RSVP
+   is a plain link like the others (the gold button is kept for tablets).
    ============================================ */
 @media (max-width: 900px) {
     .hero-navbar .nav-center .nav-rsvp-link {
@@ -12222,25 +12221,22 @@ html:not(.code-ok) #invitation-gate *::after {
         display: none !important;
     }
 
+    /* White words on every section, with a soft dark shadow so they stay
+       readable over the cream sections too (phones keep their own colours) */
     #hero .hero-navbar .nav-center a {
-        color: #4f4219;
-        text-shadow: 0 0 2px #f4efe2, 0 0 5px #f4efe2, 0 0 9px #f4efe2, 0 0 14px rgba(244, 239, 226, 0.9);
+        color: #ffffff;
+        text-shadow: 0 0 2px rgba(20, 16, 8, 0.8), 0 0 6px rgba(20, 16, 8, 0.7), 0 0 12px rgba(20, 16, 8, 0.55);
         transition: color 0.4s ease, text-shadow 0.4s ease, border-color 0.3s ease;
     }
 
     #hero .hero-navbar .nav-center a:hover {
-        color: #4f4219;
-        border-bottom-color: #c9a44c;
-    }
-
-    #hero .hero-navbar.on-dark .nav-center a {
-        color: #fbf3dc;
-        text-shadow: 0 0 2px rgba(20, 16, 8, 0.8), 0 0 6px rgba(20, 16, 8, 0.7), 0 0 12px rgba(20, 16, 8, 0.55);
-    }
-
-    #hero .hero-navbar.on-dark .nav-center a:hover {
-        color: #fbf3dc;
+        color: #ffffff;
         border-bottom-color: #f0d589;
+    }
+
+    #hero .hero-navbar.on-dark .nav-center a,
+    #hero .hero-navbar.on-dark .nav-center a:hover {
+        color: #ffffff;
     }
 }
 
@@ -12251,8 +12247,8 @@ html:not(.code-ok) #invitation-gate *::after {
    shows the same thing, just bigger or smaller:
    - desktops (901px and up): a 1920 x 1223 design
    - phones and tablets (900px and below): a 1080 x 1911 design
-   --u is one pixel of the current design. The older story (title, text
-   and photo strip) is not shown any more.
+   --u is one pixel of the current design. The older story's title and
+   text are not shown any more; its photo strip stays, under the collage.
    ============================================ */
 #story {
     --u: calc(var(--vw) / 19.2);
@@ -12261,7 +12257,6 @@ html:not(.code-ok) #invitation-gate *::after {
 }
 
 #story > .container,
-#story > .story-carousel-outer,
 .hero-story-flower-anchor {
     display: none !important;
 }
@@ -12788,5 +12783,165 @@ html.story-viewer-open body {
     .story-viewer,
     .story-viewer-img {
         transition: none;
+    }
+}
+
+/* ============================================
+   Dress code grid: every line is one 1px line, on desktops and phones.
+   - Desktops: each cell drew a full border, so where two cells met the
+     line was doubled (2px) while the outer edges were 1px. Now each line
+     is drawn by one cell only: every cell has a right and bottom line,
+     the first row also a top line, and the last column no right line.
+   - Phones/tablets: the boxes used a 0.05px border, which Safari draws as
+     a hairline thinner than the 1px lines between the photos. Now 1px.
+   ============================================ */
+@media (min-width: 901px) {
+    .attire-grid > .attire-cell {
+        border: 0 !important;
+        border-right: 1px solid #8e9f4f !important;
+        border-bottom: 1px solid #8e9f4f !important;
+    }
+
+    .attire-grid > .attire-cell:nth-child(-n + 7) {
+        border-top: 1px solid #8e9f4f !important;
+    }
+
+    .attire-grid > .attire-cell:nth-child(7),
+    .attire-grid > .attire-cell:nth-child(13) {
+        border-right: none !important;
+    }
+}
+
+@media (max-width: 900px) {
+    .attire-cell {
+        border-width: 1px !important;
+    }
+
+    .attire-grid > .attire-photo:first-child {
+        border-top-width: 0 !important;
+    }
+
+    .attire-cell:not(.attire-extra-box-1) {
+        border-bottom-width: 0 !important;
+    }
+}
+
+/* Phones: "Joseph & Kate" keeps its look but is scaled (main.js sets
+   --names-fit) so it is almost as wide as the "You're invited..." line
+   above it. It grows downwards, so the space above it stays the same. */
+@media (max-width: 480px) {
+    #hero .couple-names {
+        scale: var(--names-fit, 1);
+        transform-origin: 50% 0;
+    }
+}
+
+/* Entourage on phones: the Flower Girls sit in the free space under the
+   Groomsmen (main.js moves them there), and the Bible Bearer, now alone on
+   its row, is centred under the Ring and Coin Bearers. */
+@media (max-width: 480px) {
+    .entourage-bearers {
+        grid-template-areas:
+            "ring coin"
+            "bible bible" !important;
+    }
+
+    .eb-bible {
+        justify-self: center;
+    }
+
+    .eb-flower.eb-flower-in-groomsmen {
+        margin-top: 1.6rem !important;
+    }
+}
+
+/* Dress code photo rows on phones: the figures grow with the screen width
+   but the rows were a fixed 200px, so on wider phones the gowns touched the
+   lines. The rows now grow with the width too, keeping space above and below
+   every figure. */
+@media (max-width: 480px) {
+    .attire-grid > .attire-photo-women-3,
+    .attire-grid > .attire-extra-box-1 {
+        height: max(200px, calc(52 * var(--vw))) !important;
+    }
+}
+
+/* Entourage: the lily drawing behind the names is fainter, so the names
+   read clearly on top of it */
+.party-entourage::before {
+    opacity: 0.35;
+}
+
+/* Dress code on phones and tablets: the space under the photo table is as
+   tall as the "Guests are respectfully requested..." box (that box is 77px
+   tall on tablets, 70px on phones and 65px on phones 360px and narrower). */
+@media (max-width: 900px) {
+    #attire {
+        padding-bottom: 77px !important;
+    }
+}
+
+@media (max-width: 599px) {
+    #attire {
+        padding-bottom: 70px !important;
+    }
+}
+
+@media (max-width: 360px) {
+    #attire {
+        padding-bottom: 65px !important;
+    }
+}
+
+/* RSVP: the instructions in the card run edge to edge (justified) instead of
+   being centred; the last line of each paragraph starts at the left */
+.rsvp-instruction {
+    text-align: justify !important;
+    text-align-last: left !important;
+}
+
+/* Our Story closing lines on phones and tablets: the same text size and
+   letter spacing as the schedule's "WEDDING CEREMONY" labels (main.js copies
+   them into --closing-size / --closing-spacing). The lines are anchored to
+   the bottom of the section, so extra lines grow upwards into the free
+   space, and they wrap evenly. */
+@media (max-width: 900px) {
+    .love-collage-closing {
+        top: auto;
+        bottom: calc(140.4 * var(--v) - 60.6 * var(--u));
+        padding: 0 calc(40 * var(--u));
+        font-family: var(--closing-font, 'EB Garamond', serif);
+        font-weight: var(--closing-weight, 700);
+        font-size: var(--closing-size, calc(30 * var(--u)));
+        letter-spacing: var(--closing-spacing, 0.05em);
+        line-height: 1.45;
+        text-wrap: balance;
+    }
+
+    .love-collage-closing .love-collage-m-break {
+        display: none;
+    }
+}
+
+/* Smallest phones (340px and narrower): the closing lines need five lines at
+   the schedule's text size, so the collage gets a little more room under
+   the cards (the cards stay where they are) */
+@media (max-width: 340px) {
+    .love-collage {
+        height: calc(1911 * var(--v) + 60px);
+    }
+}
+
+@media (min-width: 341px) and (max-width: 359px) {
+    .love-collage {
+        height: calc(1911 * var(--v) + 24px);
+    }
+}
+
+/* Small tablets (600-679px): the schedule's labels jump to 20px here, so the
+   closing lines need a little more room under the cards */
+@media (min-width: 600px) and (max-width: 679px) {
+    .love-collage {
+        height: calc(1911 * var(--v) + 44px);
     }
 }
