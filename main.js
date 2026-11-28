@@ -2050,33 +2050,3 @@ document.addEventListener('animationend', function(e) {
     if (phone.addEventListener) phone.addEventListener('change', place);
     else if (phone.addListener) phone.addListener(place);
 })();
-
-// ============================================
-// Phones and tablets: the Our Story closing lines use the same font, weight,
-// text size and letter spacing as the schedule's "WEDDING CEREMONY" labels.
-// ============================================
-(function() {
-    const closing = document.querySelector('.love-collage-closing');
-    const label = document.querySelector('.sched-name');
-    if (!closing || !label) return;
-    const small = window.matchMedia('(max-width: 900px)');
-
-    function match() {
-        if (!small.matches) {
-            closing.style.removeProperty('--closing-size');
-            closing.style.removeProperty('--closing-spacing');
-            closing.style.removeProperty('--closing-font');
-            closing.style.removeProperty('--closing-weight');
-            return;
-        }
-        const s = getComputedStyle(label);
-        closing.style.setProperty('--closing-size', s.fontSize);
-        closing.style.setProperty('--closing-spacing', s.letterSpacing);
-        closing.style.setProperty('--closing-font', s.fontFamily);
-        closing.style.setProperty('--closing-weight', s.fontWeight);
-    }
-
-    match();
-    window.addEventListener('resize', match);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(match);
-})();
