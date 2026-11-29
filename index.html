@@ -7,14 +7,129 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Dancing+Script:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261129c">
+    <link rel="stylesheet" href="style.css?v=20261129g">
     <script>
         /* Screens wider than 1920px show the 1920 layout scaled up to fill
-           the screen, so every section looks the same as on a 1920 screen. */
+           the screen, so every section looks the same as on a 1920 screen.
+
+           iPads always show the phone/tablet design, never the desktop one:
+           the page is laid out 744px wide (an iPad mini held upright) and
+           scaled up to fill the screen, upright or sideways, so every iPad
+           shows the same page, just bigger. iPadOS Safari asks for the
+           desktop site and ignores the viewport meta tag, so instead the
+           width breakpoints in style.css and in main.js's matchMedia() calls
+           are answered as if the screen were 744px wide (and touch only). */
         (function () {
             var root = document.documentElement;
             var units = ['--vh', '--svh', '--lvh', '--dvh'];
+            var IPAD_WIDTH = 744;
+            // "iPad" in the user agent (mobile site, Chrome/Firefox for iPad), or a
+            // Mac user agent on a multi-touch screen (Safari's default desktop mode).
+            // Macs report no touch points; Windows touch laptops aren't "Mac".
+            var ipad = /iPad/.test(navigator.userAgent) ||
+                (/^Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
+            var ipadOn = false;
+            var sheets = [], rules = [];
+
+            // A media query as a 744px-wide touch screen sees it: width tests
+            // become always-true (min-width: 0px) or never-true (max-width: 0px)
+            function ipadQuery(q) {
+                return String(q).replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g, function (m, kind, px) {
+                    var yes = kind === 'min' ? IPAD_WIDTH >= parseFloat(px) : IPAD_WIDTH <= parseFloat(px);
+                    return yes ? '(min-width: 0px)' : '(max-width: 0px)';
+                }).replace(/\(\s*(hover\s*:\s*hover|pointer\s*:\s*fine)\s*\)/g, '(max-width: 0px)')
+                  .replace(/\(\s*(hover\s*:\s*none|pointer\s*:\s*coarse)\s*\)/g, '(min-width: 0px)');
+            }
+            function collectRules(list) {
+                for (var i = 0; i < list.length; i++) {
+                    var r = list[i], text = r.media && r.media.mediaText;
+                    if (text && ipadQuery(text) !== text) rules.push([r.media, text]);
+                    if (r.styleSheet) collectSheet(r.styleSheet);
+                    if (r.cssRules) collectRules(r.cssRules);
+                }
+            }
+            function collectSheet(sheet) {
+                var list;
+                if (sheets.indexOf(sheet) >= 0) return;
+                try { list = sheet.cssRules; } catch (e) { return; } // other sites' sheets (fonts)
+                if (!list) return;
+                sheets.push(sheet);
+                collectRules(list);
+            }
+            function applyQueries() {
+                var i, el, orig, want, els = document.querySelectorAll('[media]');
+                for (i = 0; i < document.styleSheets.length; i++) collectSheet(document.styleSheets[i]);
+                for (i = 0; i < rules.length; i++) {
+                    want = ipadOn ? ipadQuery(rules[i][1]) : rules[i][1];
+                    if (rules[i][0].mediaText !== want) rules[i][0].mediaText = want;
+                }
+                // <picture> <source media="..."> in the page
+                for (i = 0; i < els.length; i++) {
+                    el = els[i];
+                    orig = el.getAttribute('data-media');
+                    if (orig === null) {
+                        orig = el.getAttribute('media');
+                        if (ipadQuery(orig) === orig) continue;
+                        el.setAttribute('data-media', orig);
+                    }
+                    want = ipadOn ? ipadQuery(orig) : orig;
+                    if (el.getAttribute('media') !== want) el.setAttribute('media', want);
+                }
+            }
+            if (ipad) {
+                var matchMedia = window.matchMedia;
+                if (matchMedia) window.matchMedia = function (q) {
+                    return matchMedia.call(window, ipadOn ? ipadQuery(q) : q);
+                };
+                // Re-point the <source> breakpoints as the page is read, before
+                // the photos are picked
+                if (window.MutationObserver) {
+                    var watcher = new MutationObserver(function () { if (ipadOn) applyQueries(); });
+                    watcher.observe(root, { childList: true, subtree: true });
+                    document.addEventListener('DOMContentLoaded', function () {
+                        watcher.disconnect();
+                        applyQueries();
+                    });
+                }
+            }
+
+            // The screen's real size in CSS px (not changed by the zoom below
+            // or by pinch-zooming), and its svh/lvh/dvh heights
+            function screenSize() {
+                var probe = document.createElement('div'), size = {};
+                probe.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;visibility:hidden;pointer-events:none';
+                root.appendChild(probe);
+                size.w = probe.offsetWidth;
+                size['--vh'] = probe.offsetHeight;
+                ['--svh', '--lvh', '--dvh'].forEach(function (u) {
+                    probe.style.height = '100' + u.slice(2);
+                    size[u] = probe.offsetHeight;
+                });
+                root.removeChild(probe);
+                return size;
+            }
+
             function fitWideScreen() {
+                if (ipad) {
+                    var size = screenSize();
+                    // Very narrow iPad windows (Slide Over, split screen) keep the
+                    // phone layout; so does a page whose style.css rules can't be
+                    // read (e.g. opened as a local file in some browsers)
+                    for (var i = 0; i < document.styleSheets.length; i++) collectSheet(document.styleSheets[i]);
+                    var on = size.w >= 600 && rules.length > 0;
+                    if (on !== ipadOn) {
+                        ipadOn = on;
+                        root.classList.toggle('ipad', on);
+                        applyQueries();
+                    }
+                    if (on) {
+                        var scale = size.w / IPAD_WIDTH;
+                        root.style.zoom = scale;
+                        root.style.setProperty('--vw', IPAD_WIDTH / 100 + 'px');
+                        units.forEach(function (u) { root.style.setProperty(u, (size[u] / scale / 100).toFixed(4) + 'px'); });
+                        return;
+                    }
+                }
                 var zoom = window.innerWidth > 1920 ? window.innerWidth / 1920 : 1;
                 if (zoom === 1) {
                     root.style.zoom = '';
@@ -29,6 +144,7 @@
             }
             fitWideScreen();
             window.addEventListener('resize', fitWideScreen);
+            if (ipad) window.addEventListener('orientationchange', fitWideScreen);
         })();
     </script>
     <link rel="icon" type="image/png" sizes="64x64" href="images/tab-icon-jk-64.png">
@@ -975,6 +1091,6 @@
     <!-- Page scrollbar: shows while scrolling up, hides while scrolling down (main.js) -->
     <div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
 
-    <script src="main.js?v=20261129a"></script>
+    <script src="main.js?v=20261129b"></script>
 </body>
 </html>

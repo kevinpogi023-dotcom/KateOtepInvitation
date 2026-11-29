@@ -13019,3 +13019,126 @@ html h2.rsvp-main-title {
 @media (max-width: 360px) {
     html h2.rsvp-main-title { font-size: min(0.8rem, calc(5 * var(--vw) - 5.2px)) !important; }
 }
+
+
+/* ============================================
+   iPads (Index.html adds .ipad and lays the page out 744px wide, scaled
+   up to fill the screen): the tablet design on every iPad, upright or
+   sideways. Nothing here applies to phones or computers.
+   ============================================ */
+
+/* The zoom already sizes the text; don't let Safari enlarge it again */
+html.ipad {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* Typing boxes at least 16px, so iPadOS doesn't zoom in when one is tapped */
+html.ipad #step3 input[type="email"],
+html.ipad #step3 textarea {
+    font-size: 16px !important;
+}
+
+/* FAQ: the same height on every iPad (its photo, 744 x 1722, sits at the
+   bottom), so sideways iPads show the couple whole instead of a short
+   strip of it behind the questions */
+html.ipad footer#faqs {
+    min-height: 1290px !important;
+}
+
+/* Sideways iPads: the hero is one short screen (488-558px tall at 744px
+   wide), so the title sits higher, the date block stays at the bottom, and
+   the photo is drawn smaller (as wide as the screen) with the couple's
+   heads just under the names, clear of the date. */
+@media (orientation: landscape) {
+    html.ipad .hero {
+        padding-top: 96px !important;
+    }
+
+    html.ipad .couple-names {
+        transform: translateY(-34px) !important;
+    }
+
+    html.ipad .wedding-date {
+        margin-top: calc(100 * var(--vh) - 427px) !important;
+    }
+
+    /* herobg.jpg is 2:3, so 744px wide is 1116px tall with the groom's
+       head 625px down; calc(15 * var(--vh)) undoes the layer's -15% top */
+    html.ipad .hero::before {
+        background-size: 100%, 100% !important;
+        background-position: 0% 50%, 50% calc(15 * var(--vh) - 356px) !important;
+    }
+
+    /* Menu: the five links fit under the J&K logo on the short screen */
+    html.ipad .mobile-menu {
+        padding-top: 72px;
+    }
+
+    html.ipad .mobile-menu a {
+        margin: 0.55rem 0;
+    }
+
+    html.ipad .mobile-menu .rsvp-btn {
+        margin-top: 1rem;
+    }
+}
+
+/* Registry on phones and tablets (and iPads): the title and the text are
+   centred, with the same space on both sides */
+@media (max-width: 900px) {
+    #registry .registry-title {
+        text-align: center !important;
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+    #registry .registry-title .attire-initial {
+        margin-left: 0 !important;
+    }
+    #registry .registry-desc {
+        text-align: justify !important;
+        text-align-last: left !important;
+        hyphens: none !important;
+        -webkit-hyphens: none !important;
+        width: auto !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+}
+@media (min-width: 481px) and (max-width: 900px) {
+    #registry .registry-inner {
+        padding-left: 3rem !important;
+        padding-right: 3rem !important;
+    }
+}
+
+/* RSVP on phones and tablets: shorter section, less empty space above the
+   title and below the card */
+@media (max-width: 599px) {
+    #rsvp.rsvp-section {
+        padding-top: 56px !important;
+        padding-bottom: 64px !important;
+    }
+}
+@media (min-width: 600px) and (max-width: 900px) {
+    #rsvp.rsvp-section {
+        min-height: 0 !important;
+        justify-content: flex-start !important;
+        padding-top: 64px !important;
+        /* room for the corner flowers: their height (about 1.17 x width)
+           plus their bottom offset and a small gap */
+        padding-bottom: calc(min(220px, calc(28 * var(--vw))) * 1.17 + 40px) !important;
+    }
+    #rsvp .rsvp-downflower,
+    #rsvp .rsvp-upflower {
+        width: min(220px, calc(28 * var(--vw))) !important;
+    }
+}
+@media (max-width: 599px) {
+    #rsvp .rsvp-heading {
+        margin-top: -16px !important;
+    }
+}

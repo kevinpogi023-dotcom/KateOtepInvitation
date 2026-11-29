@@ -841,7 +841,7 @@ document.addEventListener('click', (e) => {
 
 // Close mobile menu on window resize
 window.addEventListener('resize', () => {
-    if (window.innerWidth > 900) {
+    if (window.matchMedia('(min-width: 901px)').matches) {
         const mobileMenu = document.querySelector('.mobile-menu');
         const burger = document.querySelector('.burger-menu');
         
@@ -1558,7 +1558,9 @@ document.addEventListener('animationend', function(e) {
                 takeOver();
             }
             const now = performance.now();
-            x -= cx - lastX;
+            // The finger moves in screen px; the strip in page px, which the
+            // wide-screen / iPad zoom (Index.html) scales up
+            x -= (cx - lastX) / (parseFloat(document.documentElement.style.zoom) || 1);
             paint();
             lastX = cx;
             recent.push([now, x]);
