@@ -13436,3 +13436,19 @@ html.ipad #registry .registry-desc {
         margin-right: auto !important;
     }
 }
+
+/* Phones (and iPads): the space above the Registry title matches the gaps
+   below it (title -> paragraph -> card) */
+@media (max-width: 599px) {
+    #registry .registry-title {
+        margin-top: 5px !important;
+    }
+}
+@media (min-width: 361px) and (max-width: 480px) {
+    #registry .registry-title {
+        margin-top: 11px !important;
+    }
+}
+html.ipad #registry .registry-title {
+    margin-top: 4.6px !important;
+}
