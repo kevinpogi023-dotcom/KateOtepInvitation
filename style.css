@@ -12400,11 +12400,14 @@ img.love-collage-piece {
         z-index: 2;
     }
 
+    /* Desktop keeps the original layout: the card tagged fourth-anniv now
+       holds the out-of-country photo (the two swapped places on phones
+       only), so the two classes swap their desktop positions */
     .love-collage-fourth-anniv {
-        left: calc(372.3 * var(--u));
-        top: calc(668.6 * var(--u));
-        width: calc(274.5 * var(--u));
-        z-index: 3;
+        left: calc(1271 * var(--u));
+        top: calc(601.3 * var(--u));
+        width: calc(298 * var(--u));
+        z-index: 7;
     }
 
     .love-collage-third-anniv {
@@ -12439,10 +12442,10 @@ img.love-collage-piece {
     }
 
     .love-collage-out-of-country {
-        left: calc(1271 * var(--u));
-        top: calc(601.3 * var(--u));
-        width: calc(298 * var(--u));
-        z-index: 7;
+        left: calc(372.3 * var(--u));
+        top: calc(668.6 * var(--u));
+        width: calc(274.5 * var(--u));
+        z-index: 3;
     }
 
     .love-collage-second-anniv {
@@ -12562,10 +12565,12 @@ img.love-collage-piece {
         z-index: 6;
     }
 
+    /* phones: fourth-anniv / out-of-country swapped places - each polaroid
+       keeps its own size, centred where the other one was */
     .love-collage-fourth-anniv {
-        left: calc(785.5 * var(--u));
-        top: calc(1099.5 * var(--v) - 154.2 * var(--u));
-        width: calc(246.2 * var(--u));
+        left: calc(774.95 * var(--u));
+        top: calc(1099.5 * var(--v) - 164.87 * var(--u));
+        width: calc(267.3 * var(--u));
         rotate: 9deg;
         z-index: 7;
     }
@@ -12579,9 +12584,9 @@ img.love-collage-piece {
     }
 
     .love-collage-out-of-country {
-        left: calc(212.3 * var(--u));
-        top: calc(1380.7 * var(--v) - 164.8 * var(--u));
-        width: calc(267.3 * var(--u));
+        left: calc(222.85 * var(--u));
+        top: calc(1380.7 * var(--v) - 154.14 * var(--u));
+        width: calc(246.2 * var(--u));
         rotate: -9deg;
         z-index: 9;
     }
@@ -13318,5 +13323,116 @@ html.ipad #step3 textarea {
     }
     #faqs .faq-item.active .faq-question-long .faq-toggle {
         transform: translateY(1px) rotate(45deg) !important;
+    }
+}
+
+
+/* Phones (and iPads): RSVP text smaller - the instructions match the
+   Registry paragraph (13.6px). The name box stays 16px so iPhones don't
+   zoom in when it is tapped. */
+@media (max-width: 599px) {
+    #rsvp .rsvp-instruction {
+        font-size: 13.6px !important;
+        line-height: 1.6 !important;
+    }
+    #rsvp .rsvp-example {
+        font-size: 11.5px !important;
+    }
+    #rsvp .rsvp-continue-btn {
+        font-size: 13.6px !important;
+    }
+}
+
+/* Phones (and iPads): the RSVP name box text and its "First and Last name"
+   hint a little smaller (iPhones won't zoom in on it - see the viewport
+   script at the top of index.html) */
+@media (max-width: 599px) {
+    #rsvp .rsvp-input,
+    #rsvp .rsvp-input::placeholder {
+        font-size: 14px !important;
+    }
+    #rsvp .rsvp-input {
+        padding: 10px 16px !important;
+    }
+}
+
+/* Phones (and iPads): the dress code box has the same space above it as
+   below it */
+@media (max-width: 599px) {
+    #attire {
+        padding-top: 70px !important;
+    }
+}
+@media (max-width: 360px) {
+    #attire {
+        padding-top: 65px !important;
+    }
+}
+
+/* Phones (and iPads): the gap between the Registry title and the paragraph
+   is the same as the (bigger) gap between the paragraph and the card */
+@media (max-width: 599px) {
+    #registry .registry-desc {
+        margin-top: 23px !important;
+    }
+    /* both gaps a little smaller (about 48px) */
+    #registry .registry-cardno-wrapper {
+        margin-top: 0 !important;
+    }
+}
+@media (min-width: 361px) and (max-width: 480px) {
+    #registry .registry-desc {
+        margin-top: 26.5px !important;
+    }
+}
+
+/* Phones (and iPads): the Our Story closing lines are the same size as the
+   hero's "You're invited to celebrate the wedding of" at every phone width */
+@media (max-width: 900px) {
+    .love-collage-closing {
+        font-size: 15.2px !important;
+        line-height: 1.35 !important;
+        padding: 0 16px;
+        text-wrap: balance;
+    }
+    /* one flowing paragraph, so the bigger text wraps evenly */
+    .love-collage-closing > span {
+        display: inline !important;
+    }
+    .love-collage-closing .love-collage-m-break {
+        display: none !important;
+    }
+}
+@media (max-width: 424px) {
+    .love-collage-closing {
+        font-size: min(0.95rem, calc(3.583 * var(--vw))) !important;
+    }
+}
+@media (max-width: 395px) {
+    .love-collage-closing {
+        font-size: 14.08px !important;
+    }
+}
+@media (max-width: 376px) {
+    .love-collage-closing {
+        font-size: 13.6px !important;
+    }
+}
+@media (max-width: 360px) {
+    .love-collage-closing {
+        font-size: 12.8px !important;
+    }
+}
+html.ipad #registry .registry-desc {
+    margin-top: 22px !important;
+}
+
+/* Phones (and iPads): the Registry paragraph wraps to four lines on every
+   phone - same text size, slightly narrower column, centred */
+@media (max-width: 599px) {
+    #registry .registry-desc {
+        max-width: 22em !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
     }
 }
