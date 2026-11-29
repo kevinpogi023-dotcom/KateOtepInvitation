@@ -12377,11 +12377,11 @@ img.love-collage-piece {
 }
 
 .love-collage-closing-gold {
-    color: #e9a021;
+    color: #807253;
 }
 
 .love-collage-closing-green {
-    color: #798d46;
+    color: #807253;
 }
 
 /* ---------- Desktops: 1920 x 1223 design ---------- */
@@ -13021,69 +13021,6 @@ html h2.rsvp-main-title {
 }
 
 
-/* ============================================
-   iPads (Index.html adds .ipad and lays the page out 744px wide, scaled
-   up to fill the screen): the tablet design on every iPad, upright or
-   sideways. Nothing here applies to phones or computers.
-   ============================================ */
-
-/* The zoom already sizes the text; don't let Safari enlarge it again */
-html.ipad {
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-}
-
-/* Typing boxes at least 16px, so iPadOS doesn't zoom in when one is tapped */
-html.ipad #step3 input[type="email"],
-html.ipad #step3 textarea {
-    font-size: 16px !important;
-}
-
-/* FAQ: the same height on every iPad (its photo, 744 x 1722, sits at the
-   bottom), so sideways iPads show the couple whole instead of a short
-   strip of it behind the questions */
-html.ipad footer#faqs {
-    min-height: 1290px !important;
-}
-
-/* Sideways iPads: the hero is one short screen (488-558px tall at 744px
-   wide), so the title sits higher, the date block stays at the bottom, and
-   the photo is drawn smaller (as wide as the screen) with the couple's
-   heads just under the names, clear of the date. */
-@media (orientation: landscape) {
-    html.ipad .hero {
-        padding-top: 96px !important;
-    }
-
-    html.ipad .couple-names {
-        transform: translateY(-34px) !important;
-    }
-
-    html.ipad .wedding-date {
-        margin-top: calc(100 * var(--vh) - 427px) !important;
-    }
-
-    /* herobg.jpg is 2:3, so 744px wide is 1116px tall with the groom's
-       head 625px down; calc(15 * var(--vh)) undoes the layer's -15% top */
-    html.ipad .hero::before {
-        background-size: 100%, 100% !important;
-        background-position: 0% 50%, 50% calc(15 * var(--vh) - 356px) !important;
-    }
-
-    /* Menu: the five links fit under the J&K logo on the short screen */
-    html.ipad .mobile-menu {
-        padding-top: 72px;
-    }
-
-    html.ipad .mobile-menu a {
-        margin: 0.55rem 0;
-    }
-
-    html.ipad .mobile-menu .rsvp-btn {
-        margin-top: 1rem;
-    }
-}
-
 /* Registry on phones and tablets (and iPads): the title and the text are
    centred, with the same space on both sides */
 @media (max-width: 900px) {
@@ -13140,5 +13077,290 @@ html.ipad footer#faqs {
 @media (max-width: 599px) {
     #rsvp .rsvp-heading {
         margin-top: -16px !important;
+    }
+}
+
+
+/* ============================================
+   iPads: the phone design, scaled up (start)
+   index.html (iPads only) adds .ipad, lays the page out 744px wide, scales
+   it to fill the screen and answers every width breakpoint (style.css,
+   main.js, <picture>) as a 430px phone (iPhone Pro Max / Plus). So iPads
+   get exactly the phone design; the rules below scale it up by 744/430
+   (= 1.730233) so it fills the iPad the way it fills that phone.
+   Nothing here applies to phones or computers.
+   ============================================ */
+
+/* The zoom already sizes the text; don't let Safari enlarge it again */
+html.ipad {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* the real screen height (744px-wide page units), kept for the
+       screen-filling parts below */
+    --ipad-root-vh: var(--vh);
+    --ipad-root-svh: var(--svh);
+    --ipad-root-lvh: var(--lvh);
+    --ipad-root-dvh: var(--dvh);
+    /* screen-filling parts (hero, popups, the opening screens): scaled
+       like the sections when upright, less when sideways (short screen) */
+    --ipad-fit: 1.730233;
+}
+
+/* Sections: each one is the 430 x 932 phone section, 1.73x bigger (the
+   phone's own screen size, so anything sized by the screen height looks
+   the same as on the phone) */
+html.ipad body > section:not(#hero),
+html.ipad body > footer {
+    zoom: 1.730233;
+    --vw: 4.3px;
+    --vh: 9.32px;
+    --svh: 9.32px;
+    --lvh: 9.32px;
+    --dvh: 9.32px;
+}
+
+/* Hero, popups, the opening screens, the top bar and the music button:
+   scaled the same, but they fill the real screen */
+html.ipad #hero,
+html.ipad #access-code,
+html.ipad #invitation-gate,
+html.ipad #save-the-date,
+html.ipad #storyViewer,
+html.ipad #mapModalOverlay,
+html.ipad #rsvpSuccessModal,
+html.ipad #tabBar,
+html.ipad #musicToggle {
+    zoom: var(--ipad-fit);
+    --vw: calc(7.44px / var(--ipad-fit));
+    --vh: calc(var(--ipad-root-vh) / var(--ipad-fit));
+    --svh: calc(var(--ipad-root-svh) / var(--ipad-fit));
+    --lvh: calc(var(--ipad-root-lvh) / var(--ipad-fit));
+    --dvh: calc(var(--ipad-root-dvh) / var(--ipad-fit));
+}
+
+/* Sideways the screen is too short for that (430 x 290-320), so the hero,
+   popups, opening screens, top bar and music button are scaled 1.25x
+   (595 x 390-446) */
+@media (orientation: landscape) {
+    html.ipad {
+        --ipad-fit: 1.25;
+    }
+
+    /* the music button (and its "Tap to turn on music" hint) at its phone
+       size, so the hint stays clear of Add to Calendar */
+    html.ipad #musicToggle {
+        zoom: 1;
+        --vw: 7.44px;
+        --vh: var(--ipad-root-vh);
+        --svh: var(--ipad-root-svh);
+        --lvh: var(--ipad-root-lvh);
+        --dvh: var(--ipad-root-dvh);
+    }
+}
+
+/* The top bar spans the screen, as on the phone */
+html.ipad #tabBar {
+    max-width: none;
+}
+
+/* Hero. The phone design is tuned for a 430 x 932 screen; an iPad is
+   relatively wider (upright 430 x 573-655 in phone units, sideways
+   595 x 390-446), so the hero keeps the phone's order - title in the upper
+   third, the couple's heads just under the names, the date and Add to
+   Calendar near the bottom over their waists - with these positions
+   (--ih = the hero height):
+   - "You're invited" starts 24% down (20% sideways); the 72px is its
+     margin + slide-in offset, and the names end 131px below its top
+   - the date starts 80% down (76% sideways); 57.5px is the date's
+     distance from the hero top without its margin, less the 24%
+   - the photo (herobg.jpg, 2:3, his head 55.98% down = 0.8397 x the
+     drawn width) is drawn so his head is 25px under the names; upright
+     it is sized so the date falls at his waist (19% of the photo height
+     below his head, as on the phone), sideways it is as wide as the screen.
+     0.15 x --ih undoes the photo layer's -15% top. */
+html.ipad #hero {
+    --ih: calc(100 * var(--vh));
+}
+
+@media (orientation: portrait) {
+    html.ipad .hero {
+        padding-top: calc(0.24 * var(--ih) - 72px) !important;
+    }
+
+    html.ipad #hero .wedding-date {
+        margin-top: calc(0.56 * var(--ih) - 57.5px) !important;
+    }
+
+    html.ipad #hero {
+        --photo-w: calc(1.965 * var(--ih) - 547px);
+    }
+
+    html.ipad .hero::before {
+        background-size: 100% auto, var(--photo-w) auto !important;
+        background-position: 0% 50%, 35% calc(0.39 * var(--ih) + 156px - 0.8397 * var(--photo-w)) !important;
+    }
+}
+
+@media (orientation: landscape) {
+    html.ipad .hero {
+        padding-top: calc(0.2 * var(--ih) - 72px) !important;
+    }
+
+    html.ipad #hero .wedding-date {
+        margin-top: calc(0.56 * var(--ih) - 57.5px) !important;
+    }
+
+    html.ipad .hero::before {
+        background-size: 100% auto, 100% auto !important;
+        background-position: 0% 50%, 35% calc(0.35 * var(--ih) + 156px - 83.97 * var(--vw)) !important;
+    }
+}
+
+/* Typing boxes at least 16px, so iPadOS never zooms in when one is tapped */
+html.ipad #step3 input[type="email"],
+html.ipad #step3 textarea {
+    font-size: 16px !important;
+}
+
+/* ==== iPads: the phone design, scaled up (end) ==== */
+
+/* RSVP form: the same font as the Registry text (Quicksand), on every step
+   (instructions, name box, buttons, guest list, notes) */
+#rsvp .rsvp-step,
+#rsvp .rsvp-step *:not(.rsvp-note-icon) {
+    font-family: 'Quicksand', sans-serif !important;
+}
+#rsvp .rsvp-instruction {
+    font-weight: 400 !important;
+}
+#rsvp .rsvp-step input::placeholder,
+#rsvp .rsvp-step textarea::placeholder {
+    font-family: 'Quicksand', sans-serif !important;
+}
+
+/* Registry on phones, tablets and iPads: the title, text and BPI card stack
+   from the top with a small, even top space (instead of being centred and
+   pushed up by different amounts at each width), and the photo is placed so
+   the couple stands in the middle of the screen. The couple's midpoint is
+   45.2% across registry.jpg; with the photo drawn W x 160% (phones) or 165%
+   (wider screens) the x position below puts that point at the screen centre. */
+@media (max-width: 900px) {
+    #registry {
+        justify-content: flex-start !important;
+    }
+    #registry .registry-inner {
+        transform: none !important;
+        padding-top: 32px !important;
+        padding-bottom: 0 !important;
+    }
+    #registry .registry-cardno-wrapper {
+        transform: none !important;
+        margin-top: 20px !important;
+    }
+}
+@media (min-width: 481px) and (max-width: 900px) {
+    #registry {
+        background-size: 165% auto !important;
+        background-position: 43% 50% !important;
+    }
+}
+@media (max-width: 480px) {
+    #registry {
+        background-position: 43% 50% !important;
+    }
+}
+@media (max-width: 900px) {
+    #registry .registry-inner {
+        margin-top: 0 !important;
+        order: 0 !important;
+    }
+}
+@media (max-width: 480px) {
+    /* the section already has 32px of top padding on phones */
+    #registry .registry-inner {
+        padding-top: 0 !important;
+    }
+}
+@media (max-width: 900px) {
+    #registry {
+        flex-direction: column !important;
+        align-items: center !important;
+    }
+}
+
+/* ============================================
+   Phone FAQ, laid out like the phone design: bigger questions in a narrower
+   column (long ones wrap to two lines), rows closer together, and the couple
+   photo pulled up right under the questions. Everything is in screen-width
+   units, so every phone (and the iPads, which use the 430px phone layout)
+   shows the same proportions.
+   ============================================ */
+@media (max-width: 599px) {
+    footer#faqs {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        padding-top: calc(3 * var(--vw)) !important;
+        min-height: calc(177 * var(--vw) + 64px) !important;
+        /* The photo is cropped like the design: its bottom ~20% of the
+           width is cut off. The dark fade is sized and placed exactly like
+           the photo, so it always covers the photo's built-in seam (38% down
+           the image), even when an open answer makes the section taller. */
+        background: linear-gradient(#111, #111) center bottom / 100% 64px no-repeat,
+                    linear-gradient(to bottom, #111 0%, #111 15%, rgba(17, 17, 17, 0.9) 39%, rgba(17, 17, 17, 0) 55%) center bottom calc(64px - 19.5 * var(--vw)) / 100% calc(231.48 * var(--vw)) no-repeat,
+                    url('images/longfaqs.png') center bottom calc(64px - 19.5 * var(--vw)) / 100% auto no-repeat !important;
+        background-color: #111 !important;
+    }
+
+    #faqs .footer-content {
+        padding-left: 8px !important;
+    }
+
+    #faqs .faq-title {
+        margin-bottom: calc(5 * var(--vw)) !important;
+    }
+
+    #faqs .faq-container {
+        padding-left: calc(10 * var(--vw) - 24px) !important;
+    }
+
+    #faqs .faq-item {
+        margin-bottom: 0 !important;
+    }
+
+    #faqs .faq-question {
+        align-items: flex-start !important;
+        gap: 0 !important;
+        padding: calc(3.56 * var(--vw)) 0 !important;
+    }
+
+    #faqs .faq-question h4 {
+        flex: 0 1 auto !important;
+        max-width: calc(73.4 * var(--vw)) !important;
+        margin: 0 !important;
+        font-size: calc(3 * var(--vw)) !important;
+        letter-spacing: calc(0.25 * var(--vw)) !important;
+        line-height: calc(4.06 * var(--vw)) !important;
+    }
+
+    #faqs .faq-toggle {
+        flex: 0 0 auto !important;
+        width: calc(3 * var(--vw)) !important;
+        min-width: 0 !important;
+        height: calc(4.06 * var(--vw)) !important;
+        margin-right: calc(2.4 * var(--vw)) !important;
+        font-size: calc(5 * var(--vw)) !important;
+        line-height: calc(4.06 * var(--vw)) !important;
+        justify-content: center !important;
+        align-self: flex-start !important;
+        transform: translateY(calc(-0.45 * var(--vw))) !important;
+    }
+
+    #faqs .faq-item.active .faq-toggle {
+        transform: translateY(calc(-0.45 * var(--vw))) rotate(45deg) !important;
+    }
+
+    #faqs .faq-answer p {
+        padding-left: calc(5.4 * var(--vw)) !important;
+        padding-right: calc(8 * var(--vw)) !important;
     }
 }

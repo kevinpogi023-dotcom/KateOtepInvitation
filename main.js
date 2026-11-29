@@ -78,10 +78,22 @@
     const gateContent = gate.querySelector('.gate-content');
     function fitGate() {
         if (!gateContent) return;
-        // Wide screens are scaled up (see Index.html), so measure in page units
-        const zoom = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
-        const room = window.innerHeight / zoom - 24;
-        const scale = Math.min(1, room / gateContent.offsetHeight);
+        let scale;
+        if (document.documentElement.classList.contains('ipad')) {
+            // iPads also scale the gate itself up (style.css, html.ipad), so
+            // measure on the screen: the gate as drawn, before this shrink,
+            // against the window less the same 24px margin at the gate's scale
+            const z = (parseFloat(getComputedStyle(document.documentElement).zoom) || 1) *
+                      (parseFloat(getComputedStyle(gate).zoom) || 1);
+            const shown = parseFloat(gate.style.getPropertyValue('--gate-scale')) || 1;
+            const natural = gateContent.getBoundingClientRect().height / shown;
+            scale = Math.min(1, (window.innerHeight - 24 * z) / natural);
+        } else {
+            // Wide screens are scaled up (see Index.html), so measure in page units
+            const zoom = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+            const room = window.innerHeight / zoom - 24;
+            scale = Math.min(1, room / gateContent.offsetHeight);
+        }
         gate.style.setProperty('--gate-scale', scale.toFixed(3));
     }
     fitGate();
@@ -1559,8 +1571,13 @@ document.addEventListener('animationend', function(e) {
             }
             const now = performance.now();
             // The finger moves in screen px; the strip in page px, which the
-            // wide-screen / iPad zoom (Index.html) scales up
-            x -= (cx - lastX) / (parseFloat(document.documentElement.style.zoom) || 1);
+            // wide-screen / iPad zoom (Index.html) scales up - and on iPads
+            // the section is scaled up too (style.css, html.ipad)
+            let zoom = parseFloat(document.documentElement.style.zoom) || 1;
+            if (document.documentElement.classList.contains('ipad') && strip.closest('section')) {
+                zoom *= parseFloat(getComputedStyle(strip.closest('section')).zoom) || 1;
+            }
+            x -= (cx - lastX) / zoom;
             paint();
             lastX = cx;
             recent.push([now, x]);
@@ -1727,8 +1744,13 @@ document.addEventListener('animationend', function(e) {
     // and the Our Story photo strip is mid-dark. Everything else - the cream
     // sections, the Schedule green and map, the other photos - suits dark text.
     function darkBehindBar() {
-        // middle of the bar where it rests when shown
-        const y = parseFloat(getComputedStyle(bar).top) + bar.offsetHeight / 2;
+        // middle of the bar where it rests when shown. iPads scale the bar
+        // and the sections up (Index.html, style.css html.ipad), so there
+        // everything is measured on the screen.
+        const ipad = document.documentElement.classList.contains('ipad');
+        const barZoom = ipad ? (parseFloat(document.documentElement.style.zoom) || 1) * (parseFloat(getComputedStyle(bar).zoom) || 1) : 1;
+        const y = ipad ? parseFloat(getComputedStyle(bar).top) * barZoom + bar.getBoundingClientRect().height / 2
+                       : parseFloat(getComputedStyle(bar).top) + bar.offsetHeight / 2;
         const under = document.elementsFromPoint(window.innerWidth / 2, y).find(function(el) {
             return !bar.contains(el);
         });
@@ -1736,7 +1758,8 @@ document.addEventListener('animationend', function(e) {
         if (under.closest('.story-carousel-outer')) return true;
         const section = under.closest('section, footer');
         if (!section) return false;
-        const down = (y - section.getBoundingClientRect().top) / section.offsetHeight;
+        const down = (y - section.getBoundingClientRect().top) /
+            (ipad ? section.getBoundingClientRect().height : section.offsetHeight);
         if (section.id === 'hero') return down > 0.35;
         if (section.id === 'registry') return down > 0.5;
         return section.id === 'faqs';

@@ -7,22 +7,25 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Dancing+Script:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261129g">
+    <link rel="stylesheet" href="style.css?v=20261129n">
     <script>
         /* Screens wider than 1920px show the 1920 layout scaled up to fill
            the screen, so every section looks the same as on a 1920 screen.
 
-           iPads always show the phone/tablet design, never the desktop one:
-           the page is laid out 744px wide (an iPad mini held upright) and
-           scaled up to fill the screen, upright or sideways, so every iPad
-           shows the same page, just bigger. iPadOS Safari asks for the
-           desktop site and ignores the viewport meta tag, so instead the
-           width breakpoints in style.css and in main.js's matchMedia() calls
-           are answered as if the screen were 744px wide (and touch only). */
+           iPads always show the phone design, never the desktop one: the
+           page is laid out 744px wide (an iPad mini held upright) and scaled
+           up to fill the screen, upright or sideways, so every iPad shows the
+           same page, just bigger. iPadOS Safari asks for the desktop site and
+           ignores the viewport meta tag, so instead the width breakpoints in
+           style.css, in main.js's matchMedia() calls and in <picture> are
+           answered as if the screen were a 430px phone (iPhone Pro Max /
+           Plus, touch only), and style.css (html.ipad) scales each section
+           up by 744/430 so it fills the width just as it fills that phone. */
         (function () {
             var root = document.documentElement;
             var units = ['--vh', '--svh', '--lvh', '--dvh'];
             var IPAD_WIDTH = 744;
+            var IPAD_PHONE_WIDTH = 430;
             // "iPad" in the user agent (mobile site, Chrome/Firefox for iPad), or a
             // Mac user agent on a multi-touch screen (Safari's default desktop mode).
             // Macs report no touch points; Windows touch laptops aren't "Mac".
@@ -31,11 +34,11 @@
             var ipadOn = false;
             var sheets = [], rules = [];
 
-            // A media query as a 744px-wide touch screen sees it: width tests
+            // A media query as a 430px-wide touch phone sees it: width tests
             // become always-true (min-width: 0px) or never-true (max-width: 0px)
             function ipadQuery(q) {
                 return String(q).replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g, function (m, kind, px) {
-                    var yes = kind === 'min' ? IPAD_WIDTH >= parseFloat(px) : IPAD_WIDTH <= parseFloat(px);
+                    var yes = kind === 'min' ? IPAD_PHONE_WIDTH >= parseFloat(px) : IPAD_PHONE_WIDTH <= parseFloat(px);
                     return yes ? '(min-width: 0px)' : '(max-width: 0px)';
                 }).replace(/\(\s*(hover\s*:\s*hover|pointer\s*:\s*fine)\s*\)/g, '(max-width: 0px)')
                   .replace(/\(\s*(hover\s*:\s*none|pointer\s*:\s*coarse)\s*\)/g, '(min-width: 0px)');
@@ -291,7 +294,7 @@
             <!-- phones/tablets: one picture of the stamp with the title, the
                  bouquet, the gardenia and the wax seal (the heading above
                  stays for screen readers) -->
-            <img src="compressedimages/love-story/center-card.png" alt="" class="love-collage-piece love-collage-m-only love-collage-center" width="986" height="1267" loading="lazy" decoding="async">
+            <img src="compressedimages/love-story/center-card.png?v=2" alt="" class="love-collage-piece love-collage-m-only love-collage-center" width="986" height="1267" loading="lazy" decoding="async">
 
             <!-- the polaroids, in date order (also the order of the larger view) -->
             <button type="button" class="love-collage-piece love-collage-card love-collage-first-date" aria-label="First date, February 2020">
@@ -392,7 +395,6 @@
                         <div class="story-photo-frame"><img src="compressedimages/b2.JPG" alt="Couple photo 2" width="3808" height="5712"></div>
                         <div class="story-photo-frame"><img src="compressedimages/b9.jpg" alt="Couple photo 9" width="4032" height="6048"></div>
                         <div class="story-photo-frame"><img src="compressedimages/b15.jpg" alt="Couple photo 15" width="3511" height="5266"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b19.jpg" alt="Couple photo 19" width="4032" height="6048"></div>
                         <div class="story-photo-frame"><img src="compressedimages/b10.jpg" alt="Couple photo 10" width="4032" height="6048"></div>
                         <div class="story-photo-frame"><img src="compressedimages/b13.jpg" alt="Couple photo 13" width="6048" height="4032"></div>
                         <div class="story-photo-frame"><img src="compressedimages/b17.jpg" alt="Couple photo 17" width="5949" height="3966"></div>
@@ -412,7 +414,6 @@
                         <div class="story-photo-frame"><img src="compressedimages/b2.JPG" alt="Couple photo 2" width="3808" height="5712"></div>
                         <div class="story-photo-frame"><img src="compressedimages/b9.jpg" alt="Couple photo 9" width="4032" height="6048"></div>
                         <div class="story-photo-frame"><img src="compressedimages/b15.jpg" alt="Couple photo 15" width="3511" height="5266"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b19.jpg" alt="Couple photo 19" width="4032" height="6048"></div>
                         <div class="story-photo-frame"><img src="compressedimages/b10.jpg" alt="Couple photo 10" width="4032" height="6048"></div>
                         <div class="story-photo-frame"><img src="compressedimages/b13.jpg" alt="Couple photo 13" width="6048" height="4032"></div>
                         <div class="story-photo-frame"><img src="compressedimages/b17.jpg" alt="Couple photo 17" width="5949" height="3966"></div>
@@ -1041,7 +1042,7 @@
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <h4 class="faq-q-long">I have more questions, who should I message?</h4>
+                        <h4 class="faq-q-long">I have more questions, who should I contact?</h4>
                         <span class="faq-toggle">+</span>
                     </div>
                     <div class="faq-answer">
@@ -1091,6 +1092,6 @@
     <!-- Page scrollbar: shows while scrolling up, hides while scrolling down (main.js) -->
     <div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
 
-    <script src="main.js?v=20261129b"></script>
+    <script src="main.js?v=20261129c"></script>
 </body>
 </html>
