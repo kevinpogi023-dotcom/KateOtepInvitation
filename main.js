@@ -421,24 +421,40 @@ rsvpButtons.forEach(btn => {
     });
 });
 
-// Parallax effect for hero background (GPU-composited via transform)
+// Parallax effect for hero background (GPU-composited via transform).
+// Only with a mouse or trackpad: on touch screens (iPhone Safari above all)
+// the page scrolls on its own thread and a script-moved background lags
+// behind the finger, which makes the hero judder, so it stays still there.
 const heroEl = document.querySelector('.hero');
+const parallaxOn = window.matchMedia('(hover: hover) and (pointer: fine)');
 let parallaxTicking = false;
+let parallaxLast = null;
+
+function updateParallax() {
+    parallaxTicking = false;
+    if (!heroEl) return;
+    if (!parallaxOn.matches) {
+        if (parallaxLast !== null) heroEl.style.removeProperty('--parallax-y');
+        parallaxLast = null;
+        return;
+    }
+    // Wide screens are scaled up (see Index.html), so measure in page units.
+    // The zoom is read from the inline style Index.html sets, which does not
+    // make the browser recalculate styles on every frame.
+    const zoom = parseFloat(document.documentElement.style.zoom) || 1;
+    const scrolled = Math.max(0, window.pageYOffset / zoom);
+    const y = Math.round(Math.min(scrolled, window.innerHeight / zoom) * 3) / 10;
+    if (y === parallaxLast) return;
+    parallaxLast = y;
+    heroEl.style.setProperty('--parallax-y', y + 'px');
+}
 
 window.addEventListener('scroll', () => {
     if (parallaxTicking || !heroEl) return;
     parallaxTicking = true;
-
-    requestAnimationFrame(() => {
-        // Wide screens are scaled up (see Index.html), so measure in page units
-        const zoom = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
-        const scrolled = window.pageYOffset / zoom;
-        if (scrolled <= heroEl.offsetHeight) {
-            heroEl.style.setProperty('--parallax-y', `${scrolled * 0.3}px`);
-        }
-        parallaxTicking = false;
-    });
+    requestAnimationFrame(updateParallax);
 }, { passive: true });
+if (parallaxOn.addEventListener) parallaxOn.addEventListener('change', updateParallax);
 
 // Gift List Modal
 (() => {

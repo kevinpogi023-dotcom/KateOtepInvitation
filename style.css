@@ -359,7 +359,7 @@ body::-webkit-scrollbar {
     right: 0;
     bottom: -15%;
     background: linear-gradient(to bottom, rgba(255, 255, 255, 0.3) 0%, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0.3) 35%, rgba(0, 0, 0, 0.3) 100%),
-                url('images/herobg.jpg') center/cover;
+                url('compressedimages/herobg.jpg') center/cover;
     background-size: 100%, 115%;
     background-position: 0% 64%;
     transform: translate3d(0, var(--parallax-y, 0px), 0);
@@ -12408,9 +12408,19 @@ img.love-collage-piece {
     }
 
     .love-collage-third-anniv {
-        left: calc(48.8 * var(--u));
-        top: calc(575.2 * var(--u));
-        width: calc(394.1 * var(--u));
+        left: calc(55.3 * var(--u));
+        top: calc(600 * var(--u));
+        width: calc(292.6 * var(--u));
+        rotate: 8.9deg;
+        z-index: 4;
+    }
+
+    /* the hydrangea on the 3rd anniversary card's top-right corner, over
+       the 4th anniversary card's tape (same layer as the 3rd, drawn later) */
+    .love-collage-hydrangea-third {
+        left: calc(269 * var(--u));
+        top: calc(577.9 * var(--u));
+        width: calc(170 * var(--u));
         z-index: 4;
     }
 
@@ -12498,6 +12508,13 @@ img.love-collage-piece {
         display: inline;
     }
 
+    /* desktop-only pieces, and the stamp, which the one-picture centre
+       card (stamp + title + bouquet + gardenia + wax seal) replaces here */
+    .love-collage-piece.love-collage-d-only,
+    .love-collage-stamp {
+        display: none;
+    }
+
     /* stacking follows the design: later layers overlap earlier ones */
     .love-collage-lace-left {
         left: calc(6.5 * var(--u));
@@ -12569,18 +12586,13 @@ img.love-collage-piece {
         z-index: 9;
     }
 
-    .love-collage-stamp {
-        left: calc(259.2 * var(--u));
-        top: calc(850.5 * var(--v) - 329.6 * var(--u));
-        width: calc(548.7 * var(--u));
+    /* the centre card: stamp, title, subtitle, bouquet, gardenia and wax
+       seal in one picture (the live heading is kept for screen readers) */
+    .love-collage-center {
+        left: calc(259.4 * var(--u));
+        top: calc(850.5 * var(--v) - 352.8 * var(--u));
+        width: calc(549.4 * var(--u));
         z-index: 10;
-    }
-
-    .love-collage-gardenia {
-        left: calc(675.5 * var(--u));
-        top: calc(850.5 * var(--v) - 346.8 * var(--u));
-        width: calc(126.6 * var(--u));
-        z-index: 11;
     }
 
     .love-collage-second-anniv {
@@ -12592,37 +12604,34 @@ img.love-collage-piece {
     }
 
     .love-collage-third-anniv {
-        left: calc(49.1 * var(--u));
-        top: calc(1059 * var(--v) - 158.6 * var(--u));
-        width: calc(273.6 * var(--u));
-        rotate: -9deg;
+        left: calc(54.17 * var(--u));
+        top: calc(1059 * var(--v) - 165.55 * var(--u));
+        width: calc(264.5 * var(--u));
         z-index: 13;
     }
 
     .love-collage-hydrangea-bottom {
-        left: calc(495.4 * var(--u));
-        top: calc(1405 * var(--v) - 218.9 * var(--u));
-        width: calc(137.8 * var(--u));
-        rotate: -90deg;
+        left: calc(487 * var(--u));
+        top: calc(1405 * var(--v) - 222.2 * var(--u));
+        width: calc(152.6 * var(--u));
+        rotate: -104.5deg;
         z-index: 14;
     }
 
+    /* the title and subtitle are drawn in the centre card: the real text
+       stays in the page for screen readers and search, visually hidden */
     .love-collage-heading {
-        left: calc(332.6 * var(--u));
-        top: calc(850.5 * var(--v) - 90.5 * var(--u));
-        width: calc(420 * var(--u));
-        z-index: 15;
-    }
-
-    .love-collage-title {
-        font-size: calc(95 * var(--u));
-        line-height: calc(80 * var(--u));
-    }
-
-    .love-collage-subtitle {
-        margin: calc(39 * var(--u)) 0 0;
-        font-size: calc(26.5 * var(--u));
-        line-height: calc(27.5 * var(--u));
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
     }
 
     .love-collage-closing {
@@ -12898,4 +12907,115 @@ html.story-viewer-open body {
 .rsvp-instruction {
     text-align: justify !important;
     text-align-last: left !important;
+}
+
+/* Wedding Schedule: the space above the title is the same as the space
+   above "The Entourage" title, following the entourage's own steps
+   (its title sits 2.7rem / 3rem / 3.3rem / 4rem down on desktop) */
+@media (max-width: 360px) {
+    #event { padding-top: 4px !important; }
+}
+@media (min-width: 361px) and (max-width: 480px) {
+    #event { padding-top: 9px !important; }
+}
+@media (min-width: 600px) and (max-width: 900px) {
+    #event { padding-top: 44px !important; }
+}
+@media (min-width: 901px) {
+    #event { padding-top: calc(4rem - 24px) !important; }
+}
+@media (min-width: 901px) and (max-width: 1799px) {
+    #event { padding-top: calc(3.3rem - 24px) !important; }
+}
+@media (min-width: 901px) and (max-width: 1441px) {
+    #event { padding-top: calc(3rem - 24px) !important; }
+}
+@media (min-width: 901px) and (max-width: 1367px) {
+    #event { padding-top: calc(2.7rem - 24px) !important; }
+}
+
+/* ==== Dress code intro text: justified (end to end) ==== */
+/* The intro under "Dress Code" runs edge to edge instead of centred; the
+   last line starts at the left (same as the RSVP instructions) */
+#attire .attire-desc {
+    text-align: justify !important;
+    text-align-last: left !important;
+    hyphens: none !important;
+    -webkit-hyphens: none !important;
+}
+
+/* ==== Carousels: bigger ==== */
+/* Both photo strips (Our Story and the entourage) about a quarter taller at
+   every width. main.js measures the photo row on load and on resize, so the
+   loop still slides exactly one set with no gap or jump. */
+
+/* Phones and small tablets (599px and below): both strips use the same
+   photo height, up to 300px (was 240px on phones; 180px Our Story / 144px
+   entourage between 481 and 599px). A landscape photo would be wider than
+   the screen at this height, so it is trimmed at the sides (object-fit:
+   cover) to stay just inside the screen. */
+@media (max-width: 599px) {
+    .story-carousel-track,
+    .party-carousel-track {
+        --photo-height: min(300px, calc((calc(100 * var(--vw)) - 30px) / 1.2));
+    }
+
+    .story-photo-frame img {
+        height: var(--photo-height) !important;
+        max-width: calc(calc(100 * var(--vw)) - 30px) !important;
+        object-fit: cover !important;
+    }
+
+    .party-photo-frame {
+        height: calc(var(--photo-height) + 24px) !important;
+        padding: 12px !important;
+    }
+}
+
+/* Tablets (600-900px): Our Story photos 220px -> 275px, entourage frames
+   360px -> 450px */
+@media (min-width: 600px) and (max-width: 900px) {
+    .story-photo-frame img {
+        height: 275px !important;
+    }
+
+    .party-photo-frame {
+        height: 450px !important;
+    }
+}
+
+/* Desktop: entourage frames 500px -> 600px; Our Story photos 280px -> 345px
+   (901-1200px) and 350px -> 435px (1201px and up) */
+@media (min-width: 901px) {
+    .party-photo-frame {
+        height: 600px !important;
+    }
+
+    .story-photo-frame img {
+        height: 435px !important;
+    }
+}
+
+@media (min-width: 901px) and (max-width: 1200px) {
+    .story-photo-frame img {
+        height: 345px !important;
+    }
+}
+
+/* ==== RSVP title on one line ==== */
+html .rsvp-main-title .rsvp-title-break { display: none !important; }
+html h2.rsvp-main-title {
+    white-space: nowrap !important;
+    max-width: 100% !important;
+}
+/* Phones: shrink only where the one line would not fit (the 3px letter
+   spacing is fixed, hence the "- 5.2px"); never larger than before */
+@media (max-width: 480px) {
+    html h2.rsvp-main-title { font-size: min(0.95rem, calc(5 * var(--vw) - 5.2px)) !important; }
+}
+@media (max-width: 376px) {
+    html h2.rsvp-main-title { font-size: min(0.85rem, calc(5 * var(--vw) - 5.2px)) !important; }
+}
+@media (max-width: 360px) {
+    html h2.rsvp-main-title { font-size: min(0.8rem, calc(5 * var(--vw) - 5.2px)) !important; }
 }
