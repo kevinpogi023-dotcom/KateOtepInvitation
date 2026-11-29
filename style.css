@@ -13079,6 +13079,18 @@ html h2.rsvp-main-title {
         margin-top: -16px !important;
     }
 }
+/* Phones: the RSVP title starts the same distance below the section's top
+   as the Registry title (the shift follows the R's size) */
+@media (min-width: 361px) and (max-width: 599px) {
+    #rsvp .rsvp-heading {
+        margin-top: calc(-1px - 0.6 * min(5.25rem, calc(18.931 * var(--vw)))) !important;
+    }
+}
+@media (max-width: 360px) {
+    #rsvp .rsvp-heading {
+        margin-top: -33px !important;
+    }
+}
 
 
 /* ============================================
@@ -13288,79 +13300,23 @@ html.ipad #step3 textarea {
     }
 }
 
-/* ============================================
-   Phone FAQ, laid out like the phone design: bigger questions in a narrower
-   column (long ones wrap to two lines), rows closer together, and the couple
-   photo pulled up right under the questions. Everything is in screen-width
-   units, so every phone (and the iPads, which use the 430px phone layout)
-   shows the same proportions.
-   ============================================ */
+/* Last FAQ question: on phones (and iPads) "contact?" goes on a second line,
+   with the + beside the first line */
+.faq-br-m {
+    display: none;
+}
 @media (max-width: 599px) {
-    footer#faqs {
-        padding-left: 16px !important;
-        padding-right: 16px !important;
-        padding-top: calc(3 * var(--vw)) !important;
-        min-height: calc(177 * var(--vw) + 64px) !important;
-        /* The photo is cropped like the design: its bottom ~20% of the
-           width is cut off. The dark fade is sized and placed exactly like
-           the photo, so it always covers the photo's built-in seam (38% down
-           the image), even when an open answer makes the section taller. */
-        background: linear-gradient(#111, #111) center bottom / 100% 64px no-repeat,
-                    linear-gradient(to bottom, #111 0%, #111 15%, rgba(17, 17, 17, 0.9) 39%, rgba(17, 17, 17, 0) 55%) center bottom calc(64px - 19.5 * var(--vw)) / 100% calc(231.48 * var(--vw)) no-repeat,
-                    url('images/longfaqs.png') center bottom calc(64px - 19.5 * var(--vw)) / 100% auto no-repeat !important;
-        background-color: #111 !important;
+    .faq-br-m {
+        display: inline;
     }
-
-    #faqs .footer-content {
-        padding-left: 8px !important;
-    }
-
-    #faqs .faq-title {
-        margin-bottom: calc(5 * var(--vw)) !important;
-    }
-
-    #faqs .faq-container {
-        padding-left: calc(10 * var(--vw) - 24px) !important;
-    }
-
-    #faqs .faq-item {
-        margin-bottom: 0 !important;
-    }
-
-    #faqs .faq-question {
+    #faqs .faq-question-long {
         align-items: flex-start !important;
-        gap: 0 !important;
-        padding: calc(3.56 * var(--vw)) 0 !important;
     }
-
-    #faqs .faq-question h4 {
-        flex: 0 1 auto !important;
-        max-width: calc(73.4 * var(--vw)) !important;
-        margin: 0 !important;
-        font-size: calc(3 * var(--vw)) !important;
-        letter-spacing: calc(0.25 * var(--vw)) !important;
-        line-height: calc(4.06 * var(--vw)) !important;
-    }
-
-    #faqs .faq-toggle {
-        flex: 0 0 auto !important;
-        width: calc(3 * var(--vw)) !important;
-        min-width: 0 !important;
-        height: calc(4.06 * var(--vw)) !important;
-        margin-right: calc(2.4 * var(--vw)) !important;
-        font-size: calc(5 * var(--vw)) !important;
-        line-height: calc(4.06 * var(--vw)) !important;
-        justify-content: center !important;
+    #faqs .faq-question-long .faq-toggle {
         align-self: flex-start !important;
-        transform: translateY(calc(-0.45 * var(--vw))) !important;
+        transform: translateY(1px) !important;
     }
-
-    #faqs .faq-item.active .faq-toggle {
-        transform: translateY(calc(-0.45 * var(--vw))) rotate(45deg) !important;
-    }
-
-    #faqs .faq-answer p {
-        padding-left: calc(5.4 * var(--vw)) !important;
-        padding-right: calc(8 * var(--vw)) !important;
+    #faqs .faq-item.active .faq-question-long .faq-toggle {
+        transform: translateY(1px) rotate(45deg) !important;
     }
 }
