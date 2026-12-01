@@ -32,9 +32,22 @@
     // address, so a waiting photo would be drawn at its full pixel width
     // (e.g. 3808px) and the photo strips would measure far too long and race.
     // Give each waiting picture its proportions up front.
+    // In a <picture>, phones may show a different picture (a <source>) with
+    // its own shape: use the size of the one that will show, and once it
+    // has loaded let the photo's own shape take over (a squashed 2nd
+    // anniversary polaroid on phones came from using the desktop picture's).
     document.querySelectorAll('img[data-src][width][height]').forEach(function(img) {
-        const w = parseFloat(img.getAttribute('width'));
-        const h = parseFloat(img.getAttribute('height'));
+        let sizeFrom = img;
+        if (img.parentElement && img.parentElement.tagName === 'PICTURE') {
+            const sources = img.parentElement.querySelectorAll('source[width][height]');
+            for (let i = 0; i < sources.length; i++) {
+                const media = sources[i].getAttribute('media');
+                if (!media || window.matchMedia(media).matches) { sizeFrom = sources[i]; break; }
+            }
+            img.addEventListener('load', function() { img.style.aspectRatio = ''; }, { once: true });
+        }
+        const w = parseFloat(sizeFrom.getAttribute('width'));
+        const h = parseFloat(sizeFrom.getAttribute('height'));
         if (w > 0 && h > 0 && !img.style.aspectRatio) img.style.aspectRatio = w + ' / ' + h;
     });
 
@@ -1519,6 +1532,77 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('click', function(e) {
         if (!wrap.contains(e.target)) closeMenu();
     });
+
+    // Messenger, Facebook and Instagram open the invitation in their own
+    // browser, which can't add the .ics file to Calendar and isn't signed in
+    // to Google. There, the two options leave that browser:
+    // - iPhone: both open in Safari (x-safari-https:, iOS 17 and later),
+    //   where the .ics shows "Add to Calendar" and Google is signed in.
+    // - Android: Google Calendar opens the Google Calendar app, and Apple /
+    //   Outlook the phone's own calendar app, with the event filled in.
+    // If the page is still showing a moment later (nothing opened), a short
+    // tip explains how to open the page in the phone's browser.
+    const ua = navigator.userAgent || '';
+    const inAppBrowser = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(ua);
+    if (!inAppBrowser) return;
+    const iOS = /iPhone|iPad|iPod/.test(ua) || (/^Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
+    const android = /Android/i.test(ua);
+    if (!iOS && !android) return;
+
+    const googleLink = document.getElementById('addToCalendarGoogle');
+    const icsLink = document.getElementById('addToCalendarIcs');
+
+    const tip = document.createElement('p');
+    tip.className = 'add-to-calendar-tip';
+    tip.hidden = true;
+    tip.textContent = iOS
+        ? 'If nothing opened: tap ••• at the top right, choose "Open in external browser", then tap Add to Calendar again.'
+        : 'If nothing opened: tap ⋮ at the top right, choose "Open in Chrome", then tap Add to Calendar again.';
+    menu.appendChild(tip);
+
+    function showTipIfStillHere() {
+        setTimeout(function() {
+            if (document.visibilityState === 'visible') tip.hidden = false;
+        }, 1500);
+    }
+
+    function absolute(link) {
+        return new URL(link.getAttribute('href'), location.href).href;
+    }
+
+    function inSafari(link) {
+        return 'x-safari-' + absolute(link);   // x-safari-https://...
+    }
+
+    // Android: a calendar app's "new event" screen, filled in. With a
+    // package (Google Calendar) that app opens; without one, the phone's
+    // own calendar app. If it can't open, the fallback page opens instead.
+    function inCalendarApp(pkg, fallback) {
+        const e = encodeURIComponent;
+        return 'intent:#Intent;action=android.intent.action.INSERT;' +
+            (pkg ? 'package=' + pkg + ';' : '') +
+            'type=vnd.android.cursor.item/event;' +
+            'S.title=' + e("Joseph & Kate's Wedding") + ';' +
+            'S.eventLocation=' + e('Diocesan Shrine and Parish of Saint Pio of Pietrelcina, Antipolo City') + ';' +
+            'S.description=' + e('Wedding Ceremony 3:30 PM\nCocktail Hour 6:00 PM\nDinner Reception 7:00 PM\nAfter Party 9:00 PM\n\nCeremony at the Diocesan Shrine and Parish of Saint Pio of Pietrelcina\nReception at Fernwood Gardens Antipolo\n\njosephkatewedding.com') + ';' +
+            'l.beginTime=' + Date.UTC(2027, 1, 6, 7, 30) + ';' +     // 6 Feb 2027, 3:30 PM Manila
+            'l.endTime=' + Date.UTC(2027, 1, 6, 15, 0) + ';' +       // 11:00 PM Manila
+            'S.browser_fallback_url=' + e(fallback) + ';end';
+    }
+
+    function leaveTo(url) {
+        return function(e) {
+            e.preventDefault();
+            tip.hidden = true;
+            window.location.href = url;
+            showTipIfStillHere();
+        };
+    }
+
+    if (googleLink) googleLink.addEventListener('click', leaveTo(iOS ? inSafari(googleLink)
+        : inCalendarApp('com.google.android.calendar', absolute(googleLink))));
+    if (icsLink) icsLink.addEventListener('click', leaveTo(iOS ? inSafari(icsLink)
+        : inCalendarApp('', absolute(googleLink))));
 })();
 
 // ============================================

@@ -51,6 +51,10 @@
 }
 
 html {
+    /* Cream like the envelope screen, not white: in-app browsers
+       (Messenger, Facebook) paint the strip at the bottom of the screen,
+       outside the page, with this colour */
+    background-color: #f2ede2;
     scrollbar-width: none;
     overflow-x: hidden;
     max-width: 100%;
@@ -507,6 +511,24 @@ body::-webkit-scrollbar {
 }
 
 .add-to-calendar-menu[hidden] {
+    display: none;
+}
+
+/* Messenger / Facebook only: how to open the page in the phone's browser
+   when the calendar didn't open (main.js) */
+.add-to-calendar-tip {
+    margin: 0;
+    padding: 0.6rem 1rem 0.75rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    color: #6b6459;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    text-align: left;
+    max-width: 230px;
+}
+
+.add-to-calendar-tip[hidden] {
     display: none;
 }
 
@@ -13577,6 +13599,35 @@ html:not(.invitation-revealed) #faqs::after {
 @media (min-width: 901px) {
     #rsvp .rsvp-heading {
         margin-top: calc(-0.36 * var(--desk-title-initial)) !important;
+    }
+}
+
+/* RSVP: the space from "We hope to celebrate with you!" down to the card
+   is the same as the space under the title (from the bottom of the R's
+   tail down to that line). The card is moved down by the difference, which
+   follows the title's size. */
+@media (max-width: 360px) {
+    #rsvp .rsvp-main-title { margin-bottom: calc(1.4rem + 28px) !important; }
+}
+@media (min-width: 361px) and (max-width: 395px) {
+    #rsvp .rsvp-main-title { margin-bottom: calc(1.4rem + 40px) !important; }
+}
+@media (min-width: 396px) and (max-width: 441px) {
+    #rsvp .rsvp-main-title {
+        margin-bottom: calc(1.4rem + 0.54 * min(5.25rem, calc(18.931 * var(--vw)))) !important;
+    }
+}
+@media (min-width: 442px) and (max-width: 599px) {
+    #rsvp .rsvp-main-title { margin-bottom: calc(1.4rem + 25px) !important; }
+}
+@media (min-width: 600px) and (max-width: 900px) {
+    #rsvp .rsvp-main-title {
+        margin-bottom: calc(1.4rem + 0.34 * min(6.3rem, calc(13 * var(--vw)))) !important;
+    }
+}
+@media (min-width: 901px) {
+    #rsvp .rsvp-main-title {
+        margin-bottom: calc(1rem + 0.42 * var(--desk-title-initial)) !important;
     }
 }
 
