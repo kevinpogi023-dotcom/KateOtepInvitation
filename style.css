@@ -13453,9 +13453,12 @@ html.ipad #registry .registry-title {
     margin-top: 4.6px !important;
 }
 
-/* RSVP subtitle uses the RSVP title's gold (phones and iPads) */
-@media (max-width: 900px) {
-    html h2.rsvp-main-title { color: #ffbb23 !important; }
+/* RSVP subtitle: same green and bold as the Dress Code highlights
+   (all screens). The 'Garamond' file has no bold, so EB Garamond. */
+html h2.rsvp-main-title {
+    color: #507253 !important;
+    font-family: 'EB Garamond', 'Garamond', serif !important;
+    font-weight: 700 !important;
 }
 
 /* Our Story collage: with the closing lines gone, the space under the last
