@@ -1588,7 +1588,6 @@ document.addEventListener('DOMContentLoaded', function() {
         '#registry .registry-title',
         '#registry .registry-desc',
         '#registry .registry-btn-desktop',
-        '#registry .registry-cardno-inner',
         '#rsvp .rsvp-heading',
         '#rsvp .rsvp-main-title',
         '#rsvp .rsvp-card',
@@ -1678,11 +1677,11 @@ document.addEventListener('animationend', function(e) {
             } else if (partySpeed) {
                 duration = distance / partySpeed;
             }
-            // Phones and iPads: each second slides 12% of the screen's width
+            // Phones and iPads: each second slides 15% of the screen's width
             // (desktop: about 9%); without this the narrow screen makes the
             // strips race.
             if (phoneLayout()) {
-                duration = distance / (track.parentElement.clientWidth * 0.12);
+                duration = distance / (track.parentElement.clientWidth * 0.15);
             }
             track.style.animationDuration = duration + 's';
             track._loopDistance = distance;
@@ -1912,12 +1911,31 @@ document.addEventListener('animationend', function(e) {
     audio.addEventListener('error', hideButton);
     audio.querySelectorAll('source').forEach(function(s) { s.addEventListener('error', hideButton); });
 
-    // 'Tap to turn on music' shows once, a moment after the invitation is revealed, then fades away
+    const label = btn.querySelector('.music-toggle-label');
+    function startMusic() {
+        const p = audio.play();
+        if (p && p.catch) p.catch(function(err) {
+            console.warn('Music could not play:', err);
+            if (err && err.name === 'NotSupportedError') hideButton();
+            setPlaying(false);
+        });
+    }
+
+    // The music starts by itself when the envelope is opened (browsers only
+    // allow sound to start from a tap, and opening the envelope is one).
+    const envelope = document.getElementById('openInvitation');
+    if (envelope) envelope.addEventListener('click', function() {
+        if (audio.paused) startMusic();
+    }, { once: true });
+
+    // A hint shows once, a moment after the invitation is revealed, then
+    // fades away: 'Tap to turn off music' while it plays, or 'Tap to turn on
+    // music' if the browser didn't let it start.
     function showHint() {
-        if (!audio.paused) return;
+        if (label) label.textContent = audio.paused ? 'Tap to turn on music' : 'Tap to turn off music';
         clearTimeout(hideTimer);
         btn.classList.remove('label-hidden');
-        hideTimer = setTimeout(function() { btn.classList.add('label-hidden'); }, 3500);
+        hideTimer = setTimeout(function() { btn.classList.add('label-hidden'); }, 4000);
     }
     if (document.documentElement.classList.contains('invitation-revealed')) {
         setTimeout(showHint, 1200);
@@ -1929,23 +1947,14 @@ document.addEventListener('animationend', function(e) {
         btn.classList.toggle('is-playing', playing);
         btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
         btn.setAttribute('aria-label', playing ? 'Pause music' : 'Play music');
-        if (playing) {
-            clearTimeout(hideTimer);
-            btn.classList.add('label-hidden');
-        }
     }
 
     btn.addEventListener('click', function() {
-        if (audio.paused) {
-            const p = audio.play();
-            if (p && p.catch) p.catch(function(err) {
-                console.warn('Music could not play:', err);
-                if (err && err.name === 'NotSupportedError') hideButton();
-                setPlaying(false);
-            });
-        } else {
-            audio.pause();
-        }
+        // the hint has done its job once the button is used
+        clearTimeout(hideTimer);
+        btn.classList.add('label-hidden');
+        if (audio.paused) startMusic();
+        else audio.pause();
     });
 
     audio.addEventListener('play', function() { setPlaying(true); });
@@ -2320,4 +2329,71 @@ document.addEventListener('animationend', function(e) {
     place();
     if (phone.addEventListener) phone.addEventListener('change', place);
     else if (phone.addListener) phone.addListener(place);
+})();
+
+// ============================================
+// Registry photo on phones, tablets and iPads: the title and text stack
+// from the top, so with the longer text the couple would sit under the
+// words. Size and place the photo so Joseph's hair starts just below the
+// text (at every width), with the couple in the middle of the screen, and
+// make the section tall enough to show them down to their feet.
+// ============================================
+(function() {
+    const section = document.getElementById('registry');
+    const desc = section && section.querySelector('.registry-desc');
+    if (!section || !desc) return;
+
+    const PHOTO_RATIO = 6048 / 4032; // height / width of registry.jpg
+    const HAIR = 0.522;              // top of Joseph's hair, down the photo
+    const MIDDLE = 0.452;            // the couple's midpoint, across the photo
+    const FEET = 0.93;               // just below their feet and shadows
+    const GAP = 40;                  // text bottom to the hair
+
+    function phoneLayout() {
+        return document.documentElement.classList.contains('ipad') ||
+            window.matchMedia('(max-width: 900px)').matches;
+    }
+    function clear() {
+        ['background-size', 'background-position', 'min-height', '--reg-shade'].forEach(function(p) {
+            section.style.removeProperty(p);
+        });
+    }
+    function place() {
+        clear();
+        if (!phoneLayout()) return;
+        // getBoundingClientRect is zoomed on iPads; work in the page's own px
+        const box = section.getBoundingClientRect();
+        const scale = box.height / section.offsetHeight || 1;
+        const descBottom = (desc.getBoundingClientRect().bottom - box.top) / scale;
+        const width = section.clientWidth;
+        const naturalHeight = section.offsetHeight;
+
+        // As large as before (160% wide), or larger if needed so the hair
+        // can sit below the text without leaving a gap above the photo
+        let photoH = Math.max(1.6 * width * PHOTO_RATIO, (descBottom + GAP) / HAIR);
+        // tall enough to show the feet, never shorter than before
+        const height = Math.max(naturalHeight, descBottom + GAP + (FEET - HAIR) * photoH);
+        // the photo must reach the section's bottom: grow it (keeping the
+        // hair where it is) if it would stop short
+        photoH = Math.max(photoH, (height - descBottom - GAP) / (1 - HAIR));
+        const top = descBottom + GAP - HAIR * photoH;           // <= 0
+        const photoW = photoH / PHOTO_RATIO;
+        const left = width / 2 - MIDDLE * photoW;
+
+        section.style.setProperty('background-size', photoW.toFixed(1) + 'px auto', 'important');
+        section.style.setProperty('background-position', left.toFixed(1) + 'px ' + top.toFixed(1) + 'px', 'important');
+        section.style.setProperty('min-height', Math.ceil(height) + 'px', 'important');
+        // the shade behind the text (style.css) reaches just below it
+        section.style.setProperty('--reg-shade', Math.round(descBottom + 60) + 'px');
+    }
+
+    let timer = null;
+    function schedule() {
+        clearTimeout(timer);
+        timer = setTimeout(place, 100);
+    }
+    place();
+    window.addEventListener('load', place);
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
 })();

@@ -13510,3 +13510,114 @@ html:not(.invitation-revealed) #faqs::before,
 html:not(.invitation-revealed) #faqs::after {
     background-image: none !important;
 }
+
+/* Registry text: two paragraphs */
+.registry-desc .registry-para { display: block; }
+.registry-desc .registry-para + .registry-para { margin-top: 0.8em; }
+/* Desktop: the text block is placed from the bottom, so without this the
+   longer text would push the title up. The text is wider so each
+   paragraph takes two lines (set in em, so that holds at every desktop
+   width), and it hangs down by what it adds to the old two lines, so the
+   title stays where it was and the text stays above the groom. */
+@media (min-width: 901px) {
+    #registry .registry-desc {
+        max-width: 50em !important;      /* each paragraph on two lines */
+        /* -4em (2 lines + the gap) would keep the title exactly where it
+           was; -2.6em lifts the title and text a little, clear of the groom */
+        margin-bottom: -2.6em !important;
+    }
+}
+
+/* RSVP on phones, tablets and iPads: "We hope to celebrate with you!" sits
+   under the RSVP title, above the card (as on desktop) */
+@media (max-width: 900px) {
+    #rsvp .rsvp-heading { order: 1 !important; }
+    #rsvp .rsvp-main-title {
+        order: 2 !important;
+        margin-top: 0.3rem !important;
+        margin-bottom: 1.4rem !important;
+    }
+    #rsvp .rsvp-step { order: 3 !important; }
+}
+
+/* RSVP on phones and iPads: the space below the card is the same as the
+   space above the gold "R". The FAQ section below is pulled up 48px over
+   the RSVP section's bottom, so 48px of the padding is hidden.
+   Space above the R = 80px padding + the heading's (negative) top margin
+   + the gap inside the letter's line box (about 0.372 x the R's size).
+   The R's size and the heading's margin change with the screen width, so
+   the bottom padding follows the same sums in each width range. */
+@media (max-width: 599px) {
+    #rsvp.rsvp-section {
+        padding-top: 80px !important;
+        /* 442-599px: R 74.4px, heading margin -51.4px -> 57px */
+        padding-bottom: calc(57px + 48px) !important;
+    }
+}
+@media (max-width: 360px) {
+    /* R 52.8px, heading margin -33px -> 67px */
+    #rsvp.rsvp-section { padding-bottom: calc(67px + 48px) !important; }
+}
+@media (min-width: 361px) and (max-width: 395px) {
+    /* R 74.4px; heading margin -1px - 0.6 x min(84px, 18.931vw) */
+    #rsvp.rsvp-section {
+        padding-bottom: calc(106.7px - 0.6 * min(5.25rem, calc(18.931 * var(--vw))) + 48px) !important;
+    }
+}
+@media (min-width: 396px) and (max-width: 441px) {
+    /* R = min(84px, 18.931vw); heading margin -1px - 0.6 x R */
+    #rsvp.rsvp-section {
+        padding-bottom: calc(79px - 0.228 * min(5.25rem, calc(18.931 * var(--vw))) + 48px) !important;
+    }
+}
+/* Desktops: the title and card are centred in the section, but the gold
+   "R" starts about 0.36 x its size below the top of its line, so the space
+   above it looked bigger than the space below the card. Pulling the title
+   up by that much makes the two the same. */
+@media (min-width: 901px) {
+    #rsvp .rsvp-heading {
+        margin-top: calc(-0.36 * var(--desk-title-initial)) !important;
+    }
+}
+
+/* Registry on phones, tablets and iPads: title and text in the desktop
+   colours (gold title, white text), over a shade */
+@media (max-width: 900px) {
+    #registry .registry-title .attire-initial,
+    #registry .registry-title .attire-word {
+        color: #ffe575 !important;
+    }
+    #registry .registry-desc,
+    #registry .registry-desc strong {
+        color: #ffffff !important;
+    }
+    /* a soft warm shade over the top of the photo keeps them readable on
+       its bright sky; main.js sets --reg-shade to just below the text */
+    #registry::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: var(--reg-shade, 55%);
+        background: linear-gradient(to bottom,
+            rgba(74, 56, 32, 0.62) 0%,
+            rgba(74, 56, 32, 0.5) 70%,
+            rgba(74, 56, 32, 0) 100%);
+        pointer-events: none;
+        z-index: 0;
+    }
+    #registry .registry-inner {
+        position: relative;
+        z-index: 1;
+    }
+}
+
+/* Phones and iPads: "We hope to celebrate with you!" a little narrower than
+   the card (about 85% of it) */
+@media (max-width: 599px) {
+    html h2.rsvp-main-title {
+        font-size: clamp(11.5px, calc(3.8 * var(--vw) - 1.8px), 14.4px) !important;
+        letter-spacing: 2.5px !important;
+    }
+}
