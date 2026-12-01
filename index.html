@@ -9,8 +9,18 @@
         (function () {
             var ua = navigator.userAgent;
             var iOS = /iPhone|iPad|iPod/.test(ua) || (/^Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+            var meta = document.querySelector('meta[name="viewport"]');
             if (iOS) {
-                document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0');
+                meta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0');
+            }
+            /* Facebook, Messenger and Instagram's own browser leaves the strip
+               above the iPhone's home bar white unless the page asks to fill
+               the whole screen (viewport-fit=cover). Only there: style.css
+               (html.in-app) keeps the music button and the footer's text
+               clear of the home bar. */
+            if (/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(ua)) {
+                document.documentElement.classList.add('in-app');
+                meta.setAttribute('content', meta.getAttribute('content') + ', viewport-fit=cover');
             }
         })();
     </script>
@@ -24,7 +34,7 @@
     <link rel="preload" href="images/envelope.webp" as="image" fetchpriority="high">
     <link rel="preload" href="fonts/ParfumerieScriptPro.woff2" as="font" type="font/woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Dancing+Script:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261202e">
+    <link rel="stylesheet" href="style.css?v=20261202f">
     <script>
         /* Screens wider than 1920px show the 1920 layout scaled up to fill
            the screen, so every section looks the same as on a 1920 screen.

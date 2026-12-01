@@ -13672,3 +13672,19 @@ html:not(.invitation-revealed) #faqs::after {
         letter-spacing: 2.5px !important;
     }
 }
+
+/* Facebook / Messenger / Instagram's browser (html.in-app, index.html): the
+   page fills the whole screen, down behind the iPhone's home bar, so the
+   strip there is the page and not white. The music button and the
+   scrollbar sit above the home bar, and the footer grows by the home bar's
+   height (a see-through border, so its background fills it) so its last
+   line isn't under it. */
+html.in-app .music-toggle {
+    bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+html.in-app .page-scrollbar {
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html.in-app #faqs {
+    border-bottom: env(safe-area-inset-bottom, 0px) solid transparent !important;
+}
