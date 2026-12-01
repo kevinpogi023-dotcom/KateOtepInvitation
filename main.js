@@ -328,6 +328,25 @@
         });
     }
 
+    // Reopened from the Facebook / Messenger / Instagram app to add the
+    // wedding to a calendar (?cal=google or ?cal=apple, see Add to
+    // Calendar below): no envelope, the invitation shows straight away.
+    // Remembered for this browser tab, so coming back from the calendar
+    // (the ?cal= is gone by then) shows the invitation too.
+    const CALENDAR_VISIT = 'jk-calendar-visit';
+    let fromCalendar = /[?&]cal=(google|apple)(&|$)/.test(location.search);
+    try {
+        if (fromCalendar) sessionStorage.setItem(CALENDAR_VISIT, '1');
+        else fromCalendar = sessionStorage.getItem(CALENDAR_VISIT) === '1';
+    } catch (e) {}
+    if (fromCalendar) {
+        opened = true;
+        gate.style.display = 'none';
+        unlockScroll();
+        revealHero();
+        return;
+    }
+
     envelope.addEventListener('click', openInvitation);
 })();
 
@@ -1564,6 +1583,12 @@ document.addEventListener('DOMContentLoaded', function() {
         history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
         const link = choices[picked];
         if (link) {
+            // A page that moves on while it's still loading takes its own
+            // place in the history, so Back would skip the invitation. The
+            // extra entry is what the calendar takes; Back from the calendar
+            // comes back to the invitation (without the envelope, see the
+            // Invitation Gate above).
+            history.pushState(history.state, '', location.href);
             window.location.href = absolute(link);
             return;
         }
