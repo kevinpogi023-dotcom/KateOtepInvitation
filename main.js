@@ -1,8 +1,8 @@
 // ============================================
-// First screens: the code screen and the envelope gate stay hidden (a small
-// spinner shows instead) until their logo, envelope and fonts have loaded,
-// so they never appear half-drawn. On a very slow connection they show
-// anyway after a few seconds.
+// First screen: the envelope gate stays hidden (a small spinner shows
+// instead) until its logo, envelope and fonts have loaded, so it never
+// appears half-drawn. On a very slow connection it shows anyway after a
+// few seconds.
 // ============================================
 (function() {
     const root = document.documentElement;
@@ -20,8 +20,6 @@
     ].map(function(f) { return document.fonts.load(f).catch(function() {}); })) : Promise.resolve();
     function within(ms, p) { return Promise.race([p, new Promise(function(r) { setTimeout(r, ms); })]); }
 
-    within(6000, Promise.all([fonts, imageReady(document.querySelector('.access-code-logo'))]))
-        .then(function() { root.classList.add('ac-ready'); });
     within(9000, Promise.all([fonts,
         imageReady(document.querySelector('.gate-logo')),
         imageReady(document.querySelector('.gate-envelope-img'))]))
@@ -30,6 +28,16 @@
     // The invitation's pictures (data-src / data-srcset in index.html) wait
     // until the envelope is opened, so the first screens get the whole
     // connection; then they are all given their real address and load.
+    // Safari ignores an image's width/height proportions until it has a real
+    // address, so a waiting photo would be drawn at its full pixel width
+    // (e.g. 3808px) and the photo strips would measure far too long and race.
+    // Give each waiting picture its proportions up front.
+    document.querySelectorAll('img[data-src][width][height]').forEach(function(img) {
+        const w = parseFloat(img.getAttribute('width'));
+        const h = parseFloat(img.getAttribute('height'));
+        if (w > 0 && h > 0 && !img.style.aspectRatio) img.style.aspectRatio = w + ' / ' + h;
+    });
+
     // Photo strips and other layouts measure themselves on 'load' and
     // 'resize'; the photos now arrive after the page's load, so ask them to
     // measure again as photos come in (at most a few times a second).
@@ -59,42 +67,6 @@
     }
     if (root.classList.contains('invitation-revealed')) releasePhotos();
     else document.addEventListener('invitation:revealed', releasePhotos, { once: true });
-})();
-
-// ============================================
-// Access Code - simple code screen shown before
-// the invitation gate so only guests with the
-// code can view the invitation.
-// ============================================
-(function() {
-    const ACCESS_CODE = 'JK27';
-    const screen = document.getElementById('access-code');
-    const form = document.getElementById('accessCodeForm');
-    const input = document.getElementById('accessCodeInput');
-    const error = document.getElementById('accessCodeError');
-    const root = document.documentElement;
-
-    if (!screen) return;
-    setTimeout(function() { input.focus(); }, 300);
-
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        if (input.value.trim().toUpperCase() === ACCESS_CODE) {
-            input.blur();
-            screen.classList.add('access-code-hidden');
-            // Starts the gate's entrance animations, which wait behind the code screen
-            root.classList.add('code-ok');
-            setTimeout(function() { screen.style.display = 'none'; }, 700);
-        } else {
-            error.textContent = 'Incorrect code. Please try again.';
-            form.classList.remove('shake');
-            void form.offsetWidth;
-            form.classList.add('shake');
-            input.select();
-        }
-    });
-
-    input.addEventListener('input', function() { error.textContent = ''; });
 })();
 
 // ============================================
@@ -1242,6 +1214,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 submittedAt: firebase.firestore.FieldValue.serverTimestamp()
             });
 
+            notifyOrganizer({
+                partyName: existingData.partyName || '',
+                party: allMembers.map(m => m.name),
+                answeredNow: selectedGuest.guests.map(g => g.name),
+                responses: merged,
+                email: guestEmail,
+                allResponded: allResponded
+            });
+
             showRsvpSuccess();
             resetForm();
             showStep(1);
@@ -1254,6 +1235,47 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
+// ============================================
+// Email the organizer after each RSVP, through EmailJS (emailjs.com) -
+// the same EmailJS account, service and template as the Mon & Karlla site.
+// Who receives it and the wording are set in the EmailJS template.
+// ============================================
+const EMAILJS_PUBLIC_KEY = 'qMOb5mz9ZYuG4o5Qf';
+const EMAILJS_SERVICE_ID = 'service_8f9ubzf';
+const EMAILJS_TEMPLATE_ID = 'template_834att2';
+
+function notifyOrganizer(rsvp) {
+    if (!EMAILJS_PUBLIC_KEY || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID) return;
+    const names = answer => rsvp.responses
+        .filter(r => r.attendance === answer)
+        .map(r => r.name).join(', ') || 'None';
+    const dietary = rsvp.responses
+        .filter(r => r.attendance === 'yes' && r.dietary && r.dietary !== 'None')
+        .map(r => r.name + ': ' + r.dietary).join('; ') || 'None';
+    // Sent in the background: the RSVP is already saved, so a failed email
+    // never shows the guest an error.
+    fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+            service_id: EMAILJS_SERVICE_ID,
+            template_id: EMAILJS_TEMPLATE_ID,
+            user_id: EMAILJS_PUBLIC_KEY,
+            template_params: {
+                // the fields the template uses
+                party_name: rsvp.partyName || rsvp.party.join(', '),
+                attending: names('yes'),
+                declining: names('no'),
+                guest_email: rsvp.email || 'Not provided',
+                dietary: dietary
+            }
+        })
+    }).then(r => {
+        if (!r.ok) r.text().then(t => console.warn('Email notification failed:', r.status, t));
+    }).catch(err => console.warn('Email notification failed:', err));
+}
 
 // Display guest list with each guest's existing RSVP status
 function displayGuestList(guests, existingResponses = []) {
@@ -1623,6 +1645,11 @@ document.addEventListener('animationend', function(e) {
         track.dataset.setSize = Math.floor(track.children.length / 2);
     });
 
+    function phoneLayout() {
+        return document.documentElement.classList.contains('ipad') ||
+            window.matchMedia('(max-width: 900px)').matches;
+    }
+
     function measure() {
         // The entourage strip goes first: its speed is the one Our Story copies
         const ordered = Array.from(tracks).sort(function(a, b) {
@@ -1650,6 +1677,12 @@ document.addEventListener('animationend', function(e) {
                 partySpeed = distance / duration;
             } else if (partySpeed) {
                 duration = distance / partySpeed;
+            }
+            // Phones and iPads: move as fast across the screen as on desktop
+            // (there each second slides about 9% of the screen's width);
+            // otherwise the narrow screen makes the strips feel twice as fast.
+            if (phoneLayout()) {
+                duration = distance / (track.parentElement.clientWidth * 0.09);
             }
             track.style.animationDuration = duration + 's';
             track._loopDistance = distance;

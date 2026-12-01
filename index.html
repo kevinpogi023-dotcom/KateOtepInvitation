@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="code-ok">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,13 +18,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-    <!-- The code screen and the envelope gate are what guests see first:
-         fetch their logo, envelope and fonts before anything else -->
+    <!-- The envelope gate is what guests see first: fetch its logo,
+         envelope and fonts before anything else -->
     <link rel="preload" href="images/logojk.png" as="image" fetchpriority="high">
     <link rel="preload" href="images/envelope.webp" as="image" fetchpriority="high">
     <link rel="preload" href="fonts/ParfumerieScriptPro.woff2" as="font" type="font/woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Dancing+Script:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261201j">
+    <link rel="stylesheet" href="style.css?v=20261201k">
     <script>
         /* Screens wider than 1920px show the 1920 layout scaled up to fill
            the screen, so every section looks the same as on a 1920 screen.
@@ -175,16 +175,6 @@
     <script src="firebase-init.js" defer></script>
 </head>
 <body>
-    <div id="access-code">
-        <form class="access-code-box" id="accessCodeForm" autocomplete="off" novalidate>
-            <img src="images/logojk.png" alt="" class="access-code-logo">
-            <p class="access-code-eyebrow">Private Invitation</p>
-            <label for="accessCodeInput" class="access-code-label">Please enter your invitation code</label>
-            <input type="text" id="accessCodeInput" class="access-code-input" autocapitalize="characters" spellcheck="false" maxlength="12" required>
-            <p class="access-code-error" id="accessCodeError" aria-live="polite"></p>
-            <button type="submit" class="access-code-btn">Enter</button>
-        </form>
-    </div>
 
     <div id="invitation-gate">
         <div class="gate-petals">
@@ -1104,6 +1094,6 @@
     <!-- Page scrollbar: shows while scrolling up, hides while scrolling down (main.js) -->
     <div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
 
-    <script src="main.js?v=20261201f"></script>
+    <script src="main.js?v=20261201l"></script>
 </body>
 </html>

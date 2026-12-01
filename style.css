@@ -13467,18 +13467,16 @@ html h2.rsvp-main-title {
     .love-collage { height: calc(1761 * var(--v) - 2rem) !important; }
 }
 
-/* ==== First screens appear only when ready (main.js adds ac-ready /
-   gate-ready once their logo, envelope and fonts have loaded) ==== */
+/* ==== The gate appears only when ready (main.js adds gate-ready once
+   its logo, envelope and fonts have loaded) ==== */
 @keyframes firstScreenSpin { to { transform: rotate(360deg); } }
 @keyframes firstScreenFailsafe { to { visibility: visible; } }
-html:not(.ac-ready) #access-code .access-code-box,
 html:not(.gate-ready) #invitation-gate .gate-content {
     visibility: hidden;
     /* if the script never runs, show them anyway after 10 s */
     animation: firstScreenFailsafe 0s linear 10s forwards;
 }
-html:not(.ac-ready) #access-code::after,
-html.code-ok:not(.gate-ready) #invitation-gate::after {
+html:not(.gate-ready) #invitation-gate::after {
     content: '';
     position: absolute;
     width: 26px;
