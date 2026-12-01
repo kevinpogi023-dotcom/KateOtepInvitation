@@ -1,4 +1,67 @@
 // ============================================
+// First screens: the code screen and the envelope gate stay hidden (a small
+// spinner shows instead) until their logo, envelope and fonts have loaded,
+// so they never appear half-drawn. On a very slow connection they show
+// anyway after a few seconds.
+// ============================================
+(function() {
+    const root = document.documentElement;
+    function imageReady(img) {
+        if (!img) return Promise.resolve();
+        const loaded = img.complete ? Promise.resolve() : new Promise(function(done) {
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+        });
+        return loaded.then(function() { return img.decode ? img.decode().catch(function() {}) : null; });
+    }
+    const fonts = document.fonts && document.fonts.load ? Promise.all([
+        "400 1em 'Parfumerie Script Pro'", "400 1em Cinzel", "500 1em Cinzel",
+        "400 1em Garamond", "400 1em 'Cormorant Garamond'"
+    ].map(function(f) { return document.fonts.load(f).catch(function() {}); })) : Promise.resolve();
+    function within(ms, p) { return Promise.race([p, new Promise(function(r) { setTimeout(r, ms); })]); }
+
+    within(6000, Promise.all([fonts, imageReady(document.querySelector('.access-code-logo'))]))
+        .then(function() { root.classList.add('ac-ready'); });
+    within(9000, Promise.all([fonts,
+        imageReady(document.querySelector('.gate-logo')),
+        imageReady(document.querySelector('.gate-envelope-img'))]))
+        .then(function() { root.classList.add('gate-ready'); });
+
+    // The invitation's pictures (data-src / data-srcset in index.html) wait
+    // until the envelope is opened, so the first screens get the whole
+    // connection; then they are all given their real address and load.
+    // Photo strips and other layouts measure themselves on 'load' and
+    // 'resize'; the photos now arrive after the page's load, so ask them to
+    // measure again as photos come in (at most a few times a second).
+    let remeasureTimer = null;
+    function remeasure() {
+        if (remeasureTimer) return;
+        remeasureTimer = setTimeout(function() {
+            remeasureTimer = null;
+            window.dispatchEvent(new Event('resize'));
+        }, 250);
+    }
+    function releasePhotos() {
+        setTimeout(function() {
+            document.querySelectorAll('source[data-srcset]').forEach(function(src) {
+                src.srcset = src.getAttribute('data-srcset');
+                src.removeAttribute('data-srcset');
+            });
+            document.querySelectorAll('img[data-defer]').forEach(function(img) {
+                img.removeAttribute('data-defer');
+                if (img.hasAttribute('data-src')) {
+                    img.addEventListener('load', remeasure, { once: true });
+                    img.src = img.getAttribute('data-src');
+                    img.removeAttribute('data-src');
+                }
+            });
+        }, 400);
+    }
+    if (root.classList.contains('invitation-revealed')) releasePhotos();
+    else document.addEventListener('invitation:revealed', releasePhotos, { once: true });
+})();
+
+// ============================================
 // Access Code - simple code screen shown before
 // the invitation gate so only guests with the
 // code can view the invitation.

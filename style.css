@@ -13466,3 +13466,49 @@ html h2.rsvp-main-title {
 @media (max-width: 900px) {
     .love-collage { height: calc(1761 * var(--v) - 2rem) !important; }
 }
+
+/* ==== First screens appear only when ready (main.js adds ac-ready /
+   gate-ready once their logo, envelope and fonts have loaded) ==== */
+@keyframes firstScreenSpin { to { transform: rotate(360deg); } }
+@keyframes firstScreenFailsafe { to { visibility: visible; } }
+html:not(.ac-ready) #access-code .access-code-box,
+html:not(.gate-ready) #invitation-gate .gate-content {
+    visibility: hidden;
+    /* if the script never runs, show them anyway after 10 s */
+    animation: firstScreenFailsafe 0s linear 10s forwards;
+}
+html:not(.ac-ready) #access-code::after,
+html.code-ok:not(.gate-ready) #invitation-gate::after {
+    content: '';
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border: 2px solid rgba(119, 141, 96, 0.25);
+    border-top-color: #778d60;
+    border-radius: 50%;
+    animation: firstScreenSpin 0.9s linear infinite;
+}
+/* the gate's entrance animations wait until it can be seen */
+html:not(.gate-ready) #invitation-gate,
+html:not(.gate-ready) #invitation-gate *,
+html:not(.gate-ready) #invitation-gate *::after {
+    animation-play-state: paused !important;
+}
+html:not(.gate-ready) #invitation-gate .gate-content {
+    animation-play-state: running !important;
+}
+
+/* The invitation's background pictures wait until the envelope is opened,
+   so the first screens load first (the hero loads straight away) */
+html:not(.invitation-revealed) section:not(#hero),
+html:not(.invitation-revealed) section:not(#hero) *,
+html:not(.invitation-revealed) section:not(#hero) *::before,
+html:not(.invitation-revealed) section:not(#hero) *::after,
+html:not(.invitation-revealed) section:not(#hero)::before,
+html:not(.invitation-revealed) section:not(#hero)::after,
+html:not(.invitation-revealed) #faqs,
+html:not(.invitation-revealed) #faqs *,
+html:not(.invitation-revealed) #faqs::before,
+html:not(.invitation-revealed) #faqs::after {
+    background-image: none !important;
+}

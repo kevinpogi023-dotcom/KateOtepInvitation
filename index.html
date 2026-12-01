@@ -18,8 +18,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <!-- The code screen and the envelope gate are what guests see first:
+         fetch their logo, envelope and fonts before anything else -->
+    <link rel="preload" href="images/logojk.png" as="image" fetchpriority="high">
+    <link rel="preload" href="images/envelope.webp" as="image" fetchpriority="high">
+    <link rel="preload" href="fonts/ParfumerieScriptPro.woff2" as="font" type="font/woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Dancing+Script:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261201h">
+    <link rel="stylesheet" href="style.css?v=20261201j">
     <script>
         /* Screens wider than 1920px show the 1920 layout scaled up to fill
            the screen, so every section looks the same as on a 1920 screen.
@@ -165,9 +170,9 @@
     <link rel="icon" type="image/png" sizes="64x64" href="images/tab-icon-jk-64.png">
     <link rel="shortcut icon" href="favicon-jk.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="images/touch-icon-jk-180.png">
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-    <script src="firebase-init.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js" defer></script>
+    <script src="firebase-init.js" defer></script>
 </head>
 <body>
     <div id="access-code">
@@ -202,7 +207,7 @@
             </h1>
             <button type="button" class="gate-envelope" id="openInvitation" aria-label="Open invitation">
                 <span class="gate-envelope-glow"></span>
-                <img src="images/envelope.png" alt="" class="gate-envelope-img">
+                <img src="images/envelope.webp" alt="" class="gate-envelope-img" fetchpriority="high" width="1152" height="768">
                 <span class="gate-sparkle gate-sparkle-1"></span>
                 <span class="gate-sparkle gate-sparkle-2"></span>
                 <span class="gate-sparkle gate-sparkle-3"></span>
@@ -284,7 +289,7 @@
 </section>
 
 <div class="hero-story-flower-anchor">
-    <img src="images/redflower.png" alt="" class="story-yellowflower">
+    <img data-src="images/redflower.png" alt="" class="story-yellowflower" data-defer>
 </div>
 
     <!-- Our Story Section -->
@@ -299,55 +304,55 @@
             </div>
 
             <!-- phone/tablet decorations -->
-            <img src="compressedimages/love-story/lace-left.png" alt="" class="love-collage-piece love-collage-m-only love-collage-lace-left" width="384" height="572" loading="lazy" decoding="async">
-            <img src="compressedimages/love-story/lace-right.png" alt="" class="love-collage-piece love-collage-m-only love-collage-lace-right" width="420" height="552" loading="lazy" decoding="async">
+            <img data-src="compressedimages/love-story/lace-left.png" alt="" class="love-collage-piece love-collage-m-only love-collage-lace-left" width="384" height="572" loading="lazy" decoding="async" data-defer>
+            <img data-src="compressedimages/love-story/lace-right.png" alt="" class="love-collage-piece love-collage-m-only love-collage-lace-right" width="420" height="552" loading="lazy" decoding="async" data-defer>
 
-            <img src="compressedimages/love-story/stamp.png" alt="" class="love-collage-piece love-collage-stamp" width="606" height="728" loading="lazy" decoding="async">
+            <img data-src="compressedimages/love-story/stamp.png" alt="" class="love-collage-piece love-collage-stamp" width="606" height="728" loading="lazy" decoding="async" data-defer>
             <!-- phones/tablets: one picture of the stamp with the title, the
                  bouquet, the gardenia and the wax seal (the heading above
                  stays for screen readers) -->
-            <img src="compressedimages/love-story/center-card.png?v=2" alt="" class="love-collage-piece love-collage-m-only love-collage-center" width="986" height="1267" loading="lazy" decoding="async">
+            <img data-src="compressedimages/love-story/center-card.png?v=2" alt="" class="love-collage-piece love-collage-m-only love-collage-center" width="986" height="1267" loading="lazy" decoding="async" data-defer>
 
             <!-- the polaroids, in date order (also the order of the larger view) -->
             <button type="button" class="love-collage-piece love-collage-card love-collage-first-date" aria-label="First date, February 2020">
-                <img src="compressedimages/love-story/first-date.png?v=3" alt="" width="340" height="480" loading="lazy" decoding="async">
+                <img data-src="compressedimages/love-story/first-date.png?v=3" alt="" width="340" height="480" loading="lazy" decoding="async" data-defer>
             </button>
             <button type="button" class="love-collage-piece love-collage-card love-collage-officially-together" aria-label="Officially together, September 2020">
-                <img src="compressedimages/love-story/officially-together.png?v=3" alt="" width="411" height="498" loading="lazy" decoding="async">
+                <img data-src="compressedimages/love-story/officially-together.png?v=3" alt="" width="411" height="498" loading="lazy" decoding="async" data-defer>
             </button>
             <button type="button" class="love-collage-piece love-collage-card love-collage-out-of-town" aria-label="First trip out of town, March 2021">
-                <img src="compressedimages/love-story/out-of-town.png?v=3" alt="" width="366" height="468" loading="lazy" decoding="async">
+                <img data-src="compressedimages/love-story/out-of-town.png?v=3" alt="" width="366" height="468" loading="lazy" decoding="async" data-defer>
             </button>
             <button type="button" class="love-collage-piece love-collage-card love-collage-second-anniv" aria-label="Second anniversary, September 2022">
                 <picture>
-                    <source media="(max-width: 900px)" srcset="compressedimages/love-story/second-anniv-plain.png?v=3" width="331" height="415">
-                    <img src="compressedimages/love-story/second-anniv.png?v=3" alt="" width="454" height="446" loading="lazy" decoding="async">
+                    <source media="(max-width: 900px)" data-srcset="compressedimages/love-story/second-anniv-plain.png?v=3" width="331" height="415">
+                    <img data-src="compressedimages/love-story/second-anniv.png?v=3" alt="" width="454" height="446" loading="lazy" decoding="async" data-defer>
                 </picture>
             </button>
             <button type="button" class="love-collage-piece love-collage-card love-collage-third-anniv" aria-label="Third anniversary, September 2023">
                 <picture>
-                    <img src="compressedimages/love-story/third-anniv.png?v=3" alt="" width="352" height="427" loading="lazy" decoding="async">
+                    <img data-src="compressedimages/love-story/third-anniv.png?v=3" alt="" width="352" height="427" loading="lazy" decoding="async" data-defer>
                 </picture>
             </button>
             <button type="button" class="love-collage-piece love-collage-card love-collage-fourth-anniv" aria-label="First trip out of the country, May 2024">
-                <img src="compressedimages/love-story/out-of-country.png?v=3" alt="" width="390" height="481" loading="lazy" decoding="async">
+                <img data-src="compressedimages/love-story/out-of-country.png?v=3" alt="" width="390" height="481" loading="lazy" decoding="async" data-defer>
             </button>
             <button type="button" class="love-collage-piece love-collage-card love-collage-out-of-country" aria-label="Fourth anniversary, September 2024">
-                <img src="compressedimages/love-story/fourth-anniv.png?v=3" alt="" width="416" height="521" loading="lazy" decoding="async">
+                <img data-src="compressedimages/love-story/fourth-anniv.png?v=3" alt="" width="416" height="521" loading="lazy" decoding="async" data-defer>
             </button>
             <button type="button" class="love-collage-piece love-collage-card love-collage-proposal" aria-label="The proposal, September 2025">
                 <picture>
-                    <source media="(max-width: 900px)" srcset="compressedimages/love-story/proposal-plain.png?v=3" width="405" height="571">
-                    <img src="compressedimages/love-story/proposal.png?v=3" alt="" width="438" height="603" loading="lazy" decoding="async">
+                    <source media="(max-width: 900px)" data-srcset="compressedimages/love-story/proposal-plain.png?v=3" width="405" height="571">
+                    <img data-src="compressedimages/love-story/proposal.png?v=3" alt="" width="438" height="603" loading="lazy" decoding="async" data-defer>
                 </picture>
             </button>
 
             <!-- desktop flower on the 3rd anniversary card -->
-            <img src="compressedimages/love-story/hydrangea.png" alt="" class="love-collage-piece love-collage-d-only love-collage-hydrangea-third" width="159" height="147" loading="lazy" decoding="async">
+            <img data-src="compressedimages/love-story/hydrangea.png" alt="" class="love-collage-piece love-collage-d-only love-collage-hydrangea-third" width="159" height="147" loading="lazy" decoding="async" data-defer>
 
             <!-- phone/tablet flowers (on desktops they are part of the cards) -->
-            <img src="compressedimages/love-story/hydrangea.png" alt="" class="love-collage-piece love-collage-m-only love-collage-hydrangea-top" width="159" height="147" loading="lazy" decoding="async">
-            <img src="compressedimages/love-story/hydrangea.png" alt="" class="love-collage-piece love-collage-m-only love-collage-hydrangea-bottom" width="159" height="147" loading="lazy" decoding="async">
+            <img data-src="compressedimages/love-story/hydrangea.png" alt="" class="love-collage-piece love-collage-m-only love-collage-hydrangea-top" width="159" height="147" loading="lazy" decoding="async" data-defer>
+            <img data-src="compressedimages/love-story/hydrangea.png" alt="" class="love-collage-piece love-collage-m-only love-collage-hydrangea-bottom" width="159" height="147" loading="lazy" decoding="async" data-defer>
         </div>
 
         <div class="container">
@@ -358,8 +363,8 @@
             </h2>
 
             <h3 class="story-started-title">It All Started When We<br class="story-title-break"> Both Met Online</h3>
-            <img src="images/sunflower.png" alt="" class="story-sunflower story-sunflower-desktop">
-            <img src="images/redflower.png" alt="" class="story-sunflower story-sunflower-mobile">
+            <img data-src="images/sunflower.png" alt="" class="story-sunflower story-sunflower-desktop" loading="lazy" data-defer>
+            <img data-src="images/redflower.png" alt="" class="story-sunflower story-sunflower-mobile" loading="lazy" data-defer>
 
             <div class="story-columns story-columns-desktop">
                 <div class="story-col">
@@ -386,48 +391,48 @@
             </div><!-- end story-text-center hidden -->
 
            <div class="story-carousel-outer">
-                <img src="images/whiteflower1.png" alt="" class="story-whiteflower">
+                <img data-src="images/whiteflower1.png" alt="" class="story-whiteflower" loading="lazy" data-defer>
                 <div class="story-carousel-wrapper">
                 <div class="story-carousel">
                     <div class="story-carousel-track">
-                        <div class="story-photo-frame"><img src="compressedimages/b6.jpg" alt="Couple photo 6" width="4032" height="6048"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b1.jpg" alt="Couple photo 1" width="5949" height="3966"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b14.jpg" alt="Couple photo 14" width="4032" height="6048"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b7.jpg" alt="Couple photo 7" width="3637" height="5456"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b12.jpg" alt="Couple photo 12" width="3438" height="5157"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b4.jpg" alt="Couple photo 4" width="3637" height="5456"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b3.jpg" alt="Couple photo 3" width="6048" height="4032"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b8.jpg" alt="Couple photo 8" width="4032" height="6048"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b18.jpg" alt="Couple photo 18" width="4032" height="6048"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b2.JPG" alt="Couple photo 2" width="3808" height="5712"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b9.jpg" alt="Couple photo 9" width="4032" height="6048"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b15.jpg" alt="Couple photo 15" width="3511" height="5266"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b10.jpg" alt="Couple photo 10" width="4032" height="6048"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b13.jpg" alt="Couple photo 13" width="6048" height="4032"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b17.jpg" alt="Couple photo 17" width="5949" height="3966"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b20.jpg" alt="Couple photo 20" width="6048" height="4032"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b11.jpg" alt="Couple photo 11" width="3727" height="5590"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b5.JPG" alt="Couple photo 5" width="3492" height="5239"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b16.jpg" alt="Couple photo 16" width="3637" height="5456"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b6.jpg" alt="Couple photo 6" width="4032" height="6048"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b1.jpg" alt="Couple photo 1" width="5949" height="3966"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b14.jpg" alt="Couple photo 14" width="4032" height="6048"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b7.jpg" alt="Couple photo 7" width="3637" height="5456"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b12.jpg" alt="Couple photo 12" width="3438" height="5157"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b4.jpg" alt="Couple photo 4" width="3637" height="5456"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b3.jpg" alt="Couple photo 3" width="6048" height="4032"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b8.jpg" alt="Couple photo 8" width="4032" height="6048"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b18.jpg" alt="Couple photo 18" width="4032" height="6048"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b2.JPG" alt="Couple photo 2" width="3808" height="5712"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b9.jpg" alt="Couple photo 9" width="4032" height="6048"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b15.jpg" alt="Couple photo 15" width="3511" height="5266"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b10.jpg" alt="Couple photo 10" width="4032" height="6048"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b13.jpg" alt="Couple photo 13" width="6048" height="4032"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b17.jpg" alt="Couple photo 17" width="5949" height="3966"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b20.jpg" alt="Couple photo 20" width="6048" height="4032"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b11.jpg" alt="Couple photo 11" width="3727" height="5590"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b5.JPG" alt="Couple photo 5" width="3492" height="5239"></div>
-                        <div class="story-photo-frame"><img src="compressedimages/b16.jpg" alt="Couple photo 16" width="3637" height="5456"></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b6.jpg" alt="Couple photo 6" width="4032" height="6048" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b1.jpg" alt="Couple photo 1" width="5949" height="3966" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b14.jpg" alt="Couple photo 14" width="4032" height="6048" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b7.jpg" alt="Couple photo 7" width="3637" height="5456" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b12.jpg" alt="Couple photo 12" width="3438" height="5157" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b4.jpg" alt="Couple photo 4" width="3637" height="5456" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b3.jpg" alt="Couple photo 3" width="6048" height="4032" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b8.jpg" alt="Couple photo 8" width="4032" height="6048" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b18.jpg" alt="Couple photo 18" width="4032" height="6048" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b2.JPG" alt="Couple photo 2" width="3808" height="5712" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b9.jpg" alt="Couple photo 9" width="4032" height="6048" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b15.jpg" alt="Couple photo 15" width="3511" height="5266" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b10.jpg" alt="Couple photo 10" width="4032" height="6048" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b13.jpg" alt="Couple photo 13" width="6048" height="4032" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b17.jpg" alt="Couple photo 17" width="5949" height="3966" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b20.jpg" alt="Couple photo 20" width="6048" height="4032" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b11.jpg" alt="Couple photo 11" width="3727" height="5590" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b5.JPG" alt="Couple photo 5" width="3492" height="5239" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b16.jpg" alt="Couple photo 16" width="3637" height="5456" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b6.jpg" alt="Couple photo 6" width="4032" height="6048" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b1.jpg" alt="Couple photo 1" width="5949" height="3966" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b14.jpg" alt="Couple photo 14" width="4032" height="6048" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b7.jpg" alt="Couple photo 7" width="3637" height="5456" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b12.jpg" alt="Couple photo 12" width="3438" height="5157" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b4.jpg" alt="Couple photo 4" width="3637" height="5456" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b3.jpg" alt="Couple photo 3" width="6048" height="4032" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b8.jpg" alt="Couple photo 8" width="4032" height="6048" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b18.jpg" alt="Couple photo 18" width="4032" height="6048" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b2.JPG" alt="Couple photo 2" width="3808" height="5712" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b9.jpg" alt="Couple photo 9" width="4032" height="6048" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b15.jpg" alt="Couple photo 15" width="3511" height="5266" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b10.jpg" alt="Couple photo 10" width="4032" height="6048" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b13.jpg" alt="Couple photo 13" width="6048" height="4032" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b17.jpg" alt="Couple photo 17" width="5949" height="3966" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b20.jpg" alt="Couple photo 20" width="6048" height="4032" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b11.jpg" alt="Couple photo 11" width="3727" height="5590" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b5.JPG" alt="Couple photo 5" width="3492" height="5239" loading="lazy" data-defer></div>
+                        <div class="story-photo-frame"><img data-src="compressedimages/b16.jpg" alt="Couple photo 16" width="3637" height="5456" loading="lazy" data-defer></div>
                     </div>
                 </div>
                 </div>
@@ -442,7 +447,7 @@
             <button type="button" class="story-viewer-close" data-viewer-close aria-label="Close">&times;</button>
             <button type="button" class="story-viewer-nav story-viewer-prev" aria-label="Previous photo">&#8249;</button>
             <figure class="story-viewer-figure">
-                <img class="story-viewer-img" src="data:," alt="">
+                <img class="story-viewer-img" data-src="data:," alt="" loading="lazy" data-defer>
                 <figcaption class="story-viewer-count" aria-live="polite"></figcaption>
             </figure>
             <button type="button" class="story-viewer-nav story-viewer-next" aria-label="Next photo">&#8250;</button>
@@ -459,25 +464,25 @@
             
             <div class="sched-grid">
                 <div class="sched-item">
-                    <img src="images/ring.png" alt="Ceremony icon" class="sched-icon">
+                    <img data-src="images/ring.png" alt="Ceremony icon" class="sched-icon" loading="lazy" data-defer>
                     <p class="sched-time">3:30 PM</p>
                     <p class="sched-name">WEDDING CEREMONY</p>
                     <p class="sched-location">Diocesan Shrine and Parish<br>of Saint Pio of Pietrelcina</p>
                 </div>
                 <div class="sched-item">
-                    <img src="compressedimages/cup.png" alt="Cocktail icon" class="sched-icon">
+                    <img data-src="compressedimages/cup.png" alt="Cocktail icon" class="sched-icon" loading="lazy" data-defer>
                     <p class="sched-time">6:00 PM</p>
                     <p class="sched-name">COCKTAIL HOUR</p>
                     <p class="sched-location">Fernwood Gardens<br>Antipolo</p>
                 </div>
                 <div class="sched-item">
-                    <img src="images/plate.png" alt="Dinner icon" class="sched-icon">
+                    <img data-src="images/plate.png" alt="Dinner icon" class="sched-icon" loading="lazy" data-defer>
                     <p class="sched-time">7:00 PM</p>
                     <p class="sched-name">DINNER RECEPTION</p>
                     <p class="sched-location">Fernwood Gardens<br>Antipolo</p>
                 </div>
                 <div class="sched-item">
-                    <img src="compressedimages/disco.png" alt="Party icon" class="sched-icon">
+                    <img data-src="compressedimages/disco.png" alt="Party icon" class="sched-icon" loading="lazy" data-defer>
                     <p class="sched-time">9:00 PM</p>
                     <p class="sched-name">AFTER PARTY</p>
                     <p class="sched-location">Fernwood Gardens<br>Antipolo</p>
@@ -487,8 +492,8 @@
             <div class="sched-card-wrapper">
                 <a href="#" class="map-card-link" id="mapCardLink">
                     <div class="map-card">
-                        <img src="compressedimages/correctcard.png" alt="Map card" class="sched-card">
-                        <img src="compressedimages/venue-map.png" alt="Venue map" class="map-card-map">
+                        <img data-src="compressedimages/correctcard.png" alt="Map card" class="sched-card" loading="lazy" data-defer>
+                        <img data-src="compressedimages/venue-map.png" alt="Venue map" class="map-card-map" loading="lazy" data-defer>
                         <p class="map-card-cta">View Map</p>
                     </div>
                 </a>
@@ -661,56 +666,56 @@
                 <div class="party-carousel-wrapper">
                     <div class="party-carousel">
                         <div class="party-carousel-track">
-                            <div class="party-photo-frame"><img src="compressedimages/e31.jpg" alt="Couple photo 31" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e17.jpg" alt="Couple photo 17" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e4.jpg" alt="Couple photo 4" width="4032" height="6048"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e27.jpg" alt="Couple photo 27" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e30.jpg" alt="Couple photo 30" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e10.jpg" alt="Couple photo 10" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e5.jpg" alt="Couple photo 5" width="4032" height="6048"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e13.jpg" alt="Couple photo 13" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e33.jpg" alt="Couple photo 33" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e7.jpg" alt="Couple photo 7" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e19.jpg" alt="Couple photo 19" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e16.jpg" alt="Couple photo 16" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e22.jpg" alt="Couple photo 22" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e34.jpg" alt="Couple photo 34" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e24.jpg" alt="Couple photo 24" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e28.jpg" alt="Couple photo 28" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e21.jpg" alt="Couple photo 21" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e1.jpg" alt="Couple photo 1" width="4032" height="6048"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e3.jpg" alt="Couple photo 3" width="4032" height="6048"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e2.jpg" alt="Couple photo 2" width="4032" height="6048"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e12.jpg" alt="Couple photo 12" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e29.jpg" alt="Couple photo 29" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e23.jpg" alt="Couple photo 23" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e8.jpg" alt="Couple photo 8" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e6.jpg" alt="Couple photo 6" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e31.jpg" alt="Couple photo 31" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e17.jpg" alt="Couple photo 17" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e4.jpg" alt="Couple photo 4" width="4032" height="6048"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e27.jpg" alt="Couple photo 27" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e30.jpg" alt="Couple photo 30" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e10.jpg" alt="Couple photo 10" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e5.jpg" alt="Couple photo 5" width="4032" height="6048"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e13.jpg" alt="Couple photo 13" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e33.jpg" alt="Couple photo 33" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e7.jpg" alt="Couple photo 7" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e19.jpg" alt="Couple photo 19" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e16.jpg" alt="Couple photo 16" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e22.jpg" alt="Couple photo 22" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e34.jpg" alt="Couple photo 34" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e24.jpg" alt="Couple photo 24" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e28.jpg" alt="Couple photo 28" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e21.jpg" alt="Couple photo 21" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e1.jpg" alt="Couple photo 1" width="4032" height="6048"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e3.jpg" alt="Couple photo 3" width="4032" height="6048"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e2.jpg" alt="Couple photo 2" width="4032" height="6048"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e12.jpg" alt="Couple photo 12" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e29.jpg" alt="Couple photo 29" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e23.jpg" alt="Couple photo 23" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e8.jpg" alt="Couple photo 8" width="3808" height="5712"></div>
-                            <div class="party-photo-frame"><img src="compressedimages/e6.jpg" alt="Couple photo 6" width="3808" height="5712"></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e31.jpg" alt="Couple photo 31" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e17.jpg" alt="Couple photo 17" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e4.jpg" alt="Couple photo 4" width="4032" height="6048" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e27.jpg" alt="Couple photo 27" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e30.jpg" alt="Couple photo 30" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e10.jpg" alt="Couple photo 10" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e5.jpg" alt="Couple photo 5" width="4032" height="6048" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e13.jpg" alt="Couple photo 13" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e33.jpg" alt="Couple photo 33" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e7.jpg" alt="Couple photo 7" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e19.jpg" alt="Couple photo 19" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e16.jpg" alt="Couple photo 16" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e22.jpg" alt="Couple photo 22" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e34.jpg" alt="Couple photo 34" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e24.jpg" alt="Couple photo 24" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e28.jpg" alt="Couple photo 28" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e21.jpg" alt="Couple photo 21" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e1.jpg" alt="Couple photo 1" width="4032" height="6048" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e3.jpg" alt="Couple photo 3" width="4032" height="6048" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e2.jpg" alt="Couple photo 2" width="4032" height="6048" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e12.jpg" alt="Couple photo 12" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e29.jpg" alt="Couple photo 29" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e23.jpg" alt="Couple photo 23" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e8.jpg" alt="Couple photo 8" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e6.jpg" alt="Couple photo 6" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e31.jpg" alt="Couple photo 31" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e17.jpg" alt="Couple photo 17" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e4.jpg" alt="Couple photo 4" width="4032" height="6048" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e27.jpg" alt="Couple photo 27" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e30.jpg" alt="Couple photo 30" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e10.jpg" alt="Couple photo 10" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e5.jpg" alt="Couple photo 5" width="4032" height="6048" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e13.jpg" alt="Couple photo 13" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e33.jpg" alt="Couple photo 33" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e7.jpg" alt="Couple photo 7" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e19.jpg" alt="Couple photo 19" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e16.jpg" alt="Couple photo 16" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e22.jpg" alt="Couple photo 22" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e34.jpg" alt="Couple photo 34" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e24.jpg" alt="Couple photo 24" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e28.jpg" alt="Couple photo 28" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e21.jpg" alt="Couple photo 21" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e1.jpg" alt="Couple photo 1" width="4032" height="6048" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e3.jpg" alt="Couple photo 3" width="4032" height="6048" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e2.jpg" alt="Couple photo 2" width="4032" height="6048" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e12.jpg" alt="Couple photo 12" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e29.jpg" alt="Couple photo 29" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e23.jpg" alt="Couple photo 23" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e8.jpg" alt="Couple photo 8" width="3808" height="5712" loading="lazy" data-defer></div>
+                            <div class="party-photo-frame"><img data-src="compressedimages/e6.jpg" alt="Couple photo 6" width="3808" height="5712" loading="lazy" data-defer></div>
                         </div>
                     </div>
                 </div>
@@ -728,7 +733,7 @@
 
             <!-- Center content (spans both rows) -->
             <div class="attire-cell attire-center">
-                <img src="images/yellowflower2.png" alt="" class="attire-upflower">
+                <img data-src="images/yellowflower2.png" alt="" class="attire-upflower" loading="lazy" data-defer>
                 <div class="attire-center-top">
                     <h2 class="attire-title">
                         <span class="attire-initial">D</span><span class="attire-word">ress </span><span class="attire-initial">C</span><span class="attire-word">ode</span>
@@ -741,27 +746,27 @@
                 <div class="attire-center-bottom">
                     <div class="attire-swatches">
                         <div class="swatch-item">
-                            <img src="compressedimages/butteryellow.png" alt="Butter Yellow" class="leaf-swatch-img leaf-swatch-butter">
+                            <img data-src="compressedimages/butteryellow.png" alt="Butter Yellow" class="leaf-swatch-img leaf-swatch-butter" loading="lazy" data-defer>
                             <span>Butter <br class="swatch-break">Yellow</span>
                         </div>
                         <div class="swatch-item">
-                            <img src="images/leaf2.png" alt="Yellow Orange" class="leaf-swatch-img">
+                            <img data-src="images/leaf2.png" alt="Yellow Orange" class="leaf-swatch-img" loading="lazy" data-defer>
                             <span>Yellow <br class="swatch-break">Orange</span>
                         </div>
                         <div class="swatch-item">
-                            <img src="images/leaf3.png" alt="Pumpkin Orange" class="leaf-swatch-img">
+                            <img data-src="images/leaf3.png" alt="Pumpkin Orange" class="leaf-swatch-img" loading="lazy" data-defer>
                             <span>Pumpkin <br class="swatch-break">Orange</span>
                         </div>
                         <div class="swatch-item">
-                            <img src="images/leaf4.png" alt="Petal Pink" class="leaf-swatch-img">
+                            <img data-src="images/leaf4.png" alt="Petal Pink" class="leaf-swatch-img" loading="lazy" data-defer>
                             <span>Petal <br class="swatch-break">Pink</span>
                         </div>
                         <div class="swatch-item">
-                            <img src="images/leaf5.png" alt="Coral Pink" class="leaf-swatch-img">
+                            <img data-src="images/leaf5.png" alt="Coral Pink" class="leaf-swatch-img" loading="lazy" data-defer>
                             <span>Coral <br class="swatch-break">Pink</span>
                         </div>
                         <div class="swatch-item">
-                            <img src="images/leaf6.png" alt="Matcha Green" class="leaf-swatch-img">
+                            <img data-src="images/leaf6.png" alt="Matcha Green" class="leaf-swatch-img" loading="lazy" data-defer>
                             <span>Matcha <br class="swatch-break">Green</span>
                         </div>
                     </div>
@@ -798,15 +803,15 @@
             <div class="registry-card-circle"></div>
             <div class="registry-card-frame">
                 <div class="registry-card">
-                    <img src="images/righbpi.png" alt="BPI" class="registry-qr">
+                    <img data-src="images/righbpi.png" alt="BPI" class="registry-qr" loading="lazy" data-defer>
                 </div>
             </div>
         </div>
         <div class="registry-cardno-wrapper">
             <div class="registry-cardno-inner">
-                <img src="images/standyellow.png" alt="" class="registry-cardno-flower">
-                <img src="images/cardno.png" alt="Card" class="registry-cardno">
-                <img src="images/righbpi.png" alt="BPI" class="registry-cardno-bpi">
+                <img data-src="images/standyellow.png" alt="" class="registry-cardno-flower" loading="lazy" data-defer>
+                <img data-src="images/cardno.png" alt="Card" class="registry-cardno" loading="lazy" data-defer>
+                <img data-src="images/righbpi.png" alt="BPI" class="registry-cardno-bpi" loading="lazy" data-defer>
             </div>
         </div>
     </section>
@@ -815,20 +820,20 @@
     <div class="map-modal-overlay" id="mapModalOverlay">
         <div class="map-modal" role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
             <button type="button" class="map-modal-close" id="mapModalClose" aria-label="Close">&times;</button>
-            <img src="images/upflower.png" alt="" class="map-modal-flower map-modal-flower-left">
-            <img src="images/upflower.png" alt="" class="map-modal-flower map-modal-flower-right">
+            <img data-src="images/upflower.png" alt="" class="map-modal-flower map-modal-flower-left" loading="lazy" data-defer>
+            <img data-src="images/upflower.png" alt="" class="map-modal-flower map-modal-flower-right" loading="lazy" data-defer>
 
             <h4 class="map-modal-title" id="mapModalTitle">Venue Details</h4>
             <div class="map-modal-divider">
                 <span></span>
-                <img src="images/yellowflower.png" alt="">
+                <img data-src="images/yellowflower.png" alt="" loading="lazy" data-defer>
                 <span></span>
             </div>
             <p class="map-modal-subtitle">Choose your location to view the map</p>
 
             <div class="map-modal-grid">
                 <div class="map-modal-venue">
-                    <img src="compressedimages/church1.png" alt="Watercolor illustration of the church" loading="lazy" class="map-modal-art map-modal-art-cutout">
+                    <img data-src="compressedimages/church1.png" alt="Watercolor illustration of the church" loading="lazy" class="map-modal-art map-modal-art-cutout" data-defer>
                     <p class="map-modal-label">Church</p>
                     <p class="map-modal-name">Diocesan Shrine and Parish of Saint Pio of Pietrelcina</p>
                     <p class="map-modal-address">
@@ -858,12 +863,12 @@
 
                 <div class="map-modal-separator" aria-hidden="true">
                     <span></span>
-                    <img src="images/upflower.png" alt="">
+                    <img data-src="images/upflower.png" alt="" loading="lazy" data-defer>
                     <span></span>
                 </div>
 
                 <div class="map-modal-venue">
-                    <img src="compressedimages/reception.png" alt="Watercolor illustration of Fernwood Gardens" loading="lazy" class="map-modal-art map-modal-art-cutout map-modal-art-reception">
+                    <img data-src="compressedimages/reception.png" alt="Watercolor illustration of Fernwood Gardens" loading="lazy" class="map-modal-art map-modal-art-cutout map-modal-art-reception" data-defer>
                     <p class="map-modal-label">Reception</p>
                     <p class="map-modal-name">Fernwood Gardens</p>
                     <p class="map-modal-address">
@@ -893,8 +898,8 @@
 
 <!-- RSVP Section -->
 <section id="rsvp" class="section-light rsvp-section">
-    <img src="images/rightflower.png" alt="" class="rsvp-downflower">
-    <img src="images/leftflower.png" alt="" class="rsvp-upflower">
+    <img data-src="images/rightflower.png" alt="" class="rsvp-downflower" loading="lazy" data-defer>
+    <img data-src="images/leftflower.png" alt="" class="rsvp-upflower" loading="lazy" data-defer>
     <div class="rsvp-container">
         <h2 class="rsvp-heading">
             <span class="rsvp-initial">R</span><span class="rsvp-word">SVP</span>
@@ -1070,7 +1075,7 @@
         <a href="#story" class="tab-bar-item" data-section="story"><span>Story</span></a>
         <a href="#event" class="tab-bar-item" data-section="event"><span>Schedule</span></a>
         <a href="#hero" class="tab-bar-logo" aria-label="Back to the top">
-            <img src="compressedimages/jk-logo-nav-mobile.png" alt="Joseph &amp; Kate">
+            <img data-src="compressedimages/jk-logo-nav-mobile.png" alt="Joseph &amp; Kate" loading="lazy" data-defer>
         </a>
         <a href="#registry" class="tab-bar-item" data-section="registry"><span>Registry</span></a>
         <a href="#rsvp" class="tab-bar-item" data-section="rsvp"><span>RSVP</span></a>
@@ -1099,6 +1104,6 @@
     <!-- Page scrollbar: shows while scrolling up, hides while scrolling down (main.js) -->
     <div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
 
-    <script src="main.js?v=20261201d"></script>
+    <script src="main.js?v=20261201f"></script>
 </body>
 </html>
