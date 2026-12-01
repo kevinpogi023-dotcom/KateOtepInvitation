@@ -1349,7 +1349,6 @@ document.addEventListener('DOMContentLoaded', function() {
         '#story .story-carousel-outer',
         '#story .love-collage-heading',
         '#story .love-collage-piece',
-        '#story .love-collage-closing',
         '#event .big-day-title',
         '#event .sched-item',
         '#event .sched-card-wrapper',

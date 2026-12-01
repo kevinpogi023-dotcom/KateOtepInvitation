@@ -13452,3 +13452,14 @@ html.ipad #registry .registry-desc {
 html.ipad #registry .registry-title {
     margin-top: 4.6px !important;
 }
+
+/* RSVP subtitle uses the RSVP title's gold (phones and iPads) */
+@media (max-width: 900px) {
+    html h2.rsvp-main-title { color: #ffbb23 !important; }
+}
+
+/* Our Story collage: with the closing lines gone, the space under the last
+   polaroids matches the space above the first ones (phones and iPads) */
+@media (max-width: 900px) {
+    .love-collage { height: calc(1761 * var(--v) - 2rem) !important; }
+}
