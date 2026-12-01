@@ -885,6 +885,76 @@ document.addEventListener('DOMContentLoaded', function() {
     const backBtn2 = document.getElementById('backBtn2');
     const backBtn3 = document.getElementById('backBtn3');
     
+    // Guest list, so Continue answers instantly instead of waiting for the
+    // database:
+    //  - the names are kept on the phone (localStorage), so a returning guest
+    //    can be matched straight away;
+    //  - the full list is downloaded in the background shortly after the page
+    //    opens (and again when the guest nears RSVP or taps the name box, if
+    //    the copy is over 2 minutes old).
+    // Only ids and names are kept on the phone - no answers or emails.
+    const PARTIES_CACHE_KEY = 'rsvpParties_' + currentWeddingCode;
+    let savedParties = null;   // names from the last visit
+    let liveParties = null;    // full list from this visit
+    let liveAt = 0;
+    let livePromise = null;
+    try {
+        const c = JSON.parse(localStorage.getItem(PARTIES_CACHE_KEY));
+        if (c && Array.isArray(c.list)) savedParties = c.list;
+    } catch (e) {}
+
+    function fetchParties() {
+        if (livePromise) return livePromise;
+        livePromise = db.collection('parties')
+            .where('weddingCode', '==', currentWeddingCode)
+            .get()
+            .then(snapshot => {
+                const list = [];
+                snapshot.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+                liveParties = list;
+                liveAt = Date.now();
+                livePromise = null;
+                try {
+                    localStorage.setItem(PARTIES_CACHE_KEY, JSON.stringify({ list: list.map(d => ({
+                        id: d.id,
+                        namesSearch: d.namesSearch || [],
+                        members: (d.members || []).map(m => ({ name: m.name }))
+                    })) }));
+                } catch (e) {}
+                return list;
+            })
+            .catch(err => { livePromise = null; throw err; });
+        return livePromise;
+    }
+    function preloadParties() {
+        if (!liveParties || Date.now() - liveAt > 120000) fetchParties().catch(() => {});
+    }
+
+    // Re-read the one party that was found and update the attending/declined
+    // badges if they differ (the list may be from a few minutes ago).
+    function refreshPartyResponses(partyId) {
+        db.collection('parties').doc(partyId).get().then(doc => {
+            if (!doc.exists || currentPartyId !== partyId) return;
+            // don't redraw the list once the guest has started choosing
+            if (document.querySelector('#step2 input[type="radio"]:checked')) return;
+            const responses = doc.data().rsvpResponses || [];
+            if (JSON.stringify(responses) === JSON.stringify(currentExistingResponses)) return;
+            currentExistingResponses = responses;
+            displayGuestList(foundGuests, currentExistingResponses);
+        }).catch(() => {});
+    }
+
+    setTimeout(preloadParties, 1000);
+    searchName.addEventListener('focus', preloadParties);
+    searchName.addEventListener('input', preloadParties);
+    const rsvpSectionEl = document.getElementById('rsvp');
+    if (rsvpSectionEl && 'IntersectionObserver' in window) {
+        const rsvpNear = new IntersectionObserver(entries => {
+            if (entries.some(e => e.isIntersecting)) preloadParties();
+        }, { rootMargin: '150% 0px' });
+        rsvpNear.observe(rsvpSectionEl);
+    }
+
     // Step 1: Search for guest
     continueBtn.addEventListener('click', async function() {
         const name = searchName.value.trim();
@@ -894,34 +964,44 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         
+        searchError.style.display = 'none';
+        const searchWords = name.toLowerCase().split(/\s+/).filter(Boolean);
+        const findIn = list => list.filter(data =>
+            data.namesSearch && data.namesSearch.some(n => searchWords.every(word => n.includes(word))));
+
+        function showParty(party) {
+            currentPartyId = party.id;
+            foundGuests = party.members.map(m => ({ name: m.name }));
+            currentExistingResponses = party.rsvpResponses || [];
+            displayGuestList(foundGuests, currentExistingResponses);
+            showStep(2);
+            refreshPartyResponses(party.id);
+        }
+
+        // Instant: match against the list already on the phone
+        const quickList = liveParties || savedParties;
+        if (quickList) {
+            const quick = findIn(quickList);
+            const liveIsFresh = liveParties && Date.now() - liveAt < 120000;
+            if (quick.length === 1) {
+                preloadParties();
+                showParty(quick[0]);
+                return;
+            }
+            if (quick.length > 1 || liveIsFresh) {
+                if (quick.length > 1) showError('More than one guest matches that name. Please enter your full name (first and last) to narrow it down.');
+                else showError('Name not found. Please check the spelling or contact the couple.');
+                return;
+            }
+            // not found in an older copy: check the latest list before saying so
+        }
+
         continueBtn.disabled = true;
         continueBtn.textContent = 'Searching...';
-        searchError.style.display = 'none';
-        
         try {
-            const nameSearch = name.toLowerCase();
-            const searchWords = nameSearch.split(/\s+/).filter(Boolean);
-            const snapshot = await db.collection('parties')
-                .where('weddingCode', '==', currentWeddingCode)
-                .get();
-
-            const matches = [];
-            snapshot.forEach(doc => {
-                const data = doc.data();
-                if (data.namesSearch && data.namesSearch.some(n => searchWords.every(word => n.includes(word)))) {
-                    matches.push({ id: doc.id, ...data });
-                }
-            });
-
+            const matches = findIn(await fetchParties());
             if (matches.length === 1) {
-                const matchedParty = matches[0];
-                currentPartyId = matchedParty.id;
-                foundGuests = matchedParty.members.map(m => ({ name: m.name }));
-                currentExistingResponses = matchedParty.rsvpResponses || [];
-                displayGuestList(foundGuests, currentExistingResponses);
-                setTimeout(() => {
-                    showStep(2);
-                }, 100);
+                showParty(matches[0]);
             } else if (matches.length > 1) {
                 showError('More than one guest matches that name. Please enter your full name (first and last) to narrow it down.');
             } else {
