@@ -903,14 +903,65 @@ document.addEventListener('DOMContentLoaded', function() {
         if (c && Array.isArray(c.list)) savedParties = c.list;
     } catch (e) {}
 
-    function fetchParties() {
-        if (livePromise) return livePromise;
-        livePromise = db.collection('parties')
+    // Read straight from Firestore's web (REST) address: one quick request,
+    // instead of the Firebase library, which first has to open a connection
+    // (about 1-1.5 s on a first visit). Only names and answers are asked for.
+    const FS_URL = 'https://firestore.googleapis.com/v1/projects/' + firebaseConfig.projectId +
+        '/databases/(default)/documents';
+    function fsValue(v) {
+        if (!v) return null;
+        if ('stringValue' in v) return v.stringValue;
+        if ('booleanValue' in v) return v.booleanValue;
+        if ('integerValue' in v) return Number(v.integerValue);
+        if ('doubleValue' in v) return v.doubleValue;
+        if ('nullValue' in v) return null;
+        if ('timestampValue' in v) return v.timestampValue;
+        if ('arrayValue' in v) return (v.arrayValue.values || []).map(fsValue);
+        if ('mapValue' in v) return fsFields(v.mapValue.fields);
+        return null;
+    }
+    function fsFields(fields) {
+        const out = {};
+        Object.keys(fields || {}).forEach(k => { out[k] = fsValue(fields[k]); });
+        return out;
+    }
+    const PARTY_FIELDS = ['namesSearch', 'members', 'rsvpResponses'];
+
+    function fetchPartiesFromSdk() {
+        return db.collection('parties')
             .where('weddingCode', '==', currentWeddingCode)
             .get()
             .then(snapshot => {
                 const list = [];
                 snapshot.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+                return list;
+            });
+    }
+    function fetchPartiesFromRest() {
+        return fetch(FS_URL + ':runQuery?key=' + encodeURIComponent(firebaseConfig.apiKey), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ structuredQuery: {
+                from: [{ collectionId: 'parties' }],
+                where: { fieldFilter: { field: { fieldPath: 'weddingCode' }, op: 'EQUAL',
+                                        value: { stringValue: currentWeddingCode } } },
+                select: { fields: PARTY_FIELDS.map(f => ({ fieldPath: f })) }
+            } })
+        }).then(r => {
+            if (!r.ok) throw new Error('RSVP list: HTTP ' + r.status);
+            return r.json();
+        }).then(rows => rows.filter(row => row.document).map(row => ({
+            id: row.document.name.split('/').pop(),
+            ...fsFields(row.document.fields)
+        })));
+    }
+
+    function fetchParties() {
+        if (livePromise) return livePromise;
+        // fall back to the Firebase library if the quick request fails
+        livePromise = fetchPartiesFromRest()
+            .catch(() => fetchPartiesFromSdk())
+            .then(list => {
                 liveParties = list;
                 liveAt = Date.now();
                 livePromise = null;
@@ -933,18 +984,22 @@ document.addEventListener('DOMContentLoaded', function() {
     // Re-read the one party that was found and update the attending/declined
     // badges if they differ (the list may be from a few minutes ago).
     function refreshPartyResponses(partyId) {
-        db.collection('parties').doc(partyId).get().then(doc => {
-            if (!doc.exists || currentPartyId !== partyId) return;
-            // don't redraw the list once the guest has started choosing
-            if (document.querySelector('#step2 input[type="radio"]:checked')) return;
-            const responses = doc.data().rsvpResponses || [];
-            if (JSON.stringify(responses) === JSON.stringify(currentExistingResponses)) return;
-            currentExistingResponses = responses;
-            displayGuestList(foundGuests, currentExistingResponses);
-        }).catch(() => {});
+        const mask = PARTY_FIELDS.map(f => 'mask.fieldPaths=' + f).join('&');
+        fetch(FS_URL + '/parties/' + encodeURIComponent(partyId) + '?' + mask +
+              '&key=' + encodeURIComponent(firebaseConfig.apiKey))
+            .then(r => r.ok ? r.json() : null)
+            .then(doc => {
+                if (!doc || currentPartyId !== partyId) return;
+                // don't redraw the list once the guest has started choosing
+                if (document.querySelector('#step2 input[type="radio"]:checked')) return;
+                const responses = fsFields(doc.fields).rsvpResponses || [];
+                if (JSON.stringify(responses) === JSON.stringify(currentExistingResponses)) return;
+                currentExistingResponses = responses;
+                displayGuestList(foundGuests, currentExistingResponses);
+            }).catch(() => {});
     }
 
-    setTimeout(preloadParties, 1000);
+    preloadParties();   // start as soon as the page opens
     searchName.addEventListener('focus', preloadParties);
     searchName.addEventListener('input', preloadParties);
     const rsvpSectionEl = document.getElementById('rsvp');
