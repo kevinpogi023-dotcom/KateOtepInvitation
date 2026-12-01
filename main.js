@@ -1551,17 +1551,19 @@ document.addEventListener('DOMContentLoaded', function() {
         return new URL(link.getAttribute('href'), location.href).href;
     }
 
-    // Opened with ?cal=... (from the app's browser): go straight to the
-    // option the guest picked. The ?cal= is taken off the address first, so
-    // coming back to the invitation or reloading it doesn't do it again.
+    // Opened with ?cal=... in Safari / Chrome (from the app's browser): go
+    // straight to the option the guest picked. The ?cal= is taken off the
+    // address first, so coming back to the invitation or reloading it
+    // doesn't do it again. (Inside the app it stays, so "Open in external
+    // browser" from the app's menu still carries the pick.)
     const params = new URLSearchParams(location.search);
     const picked = params.get('cal');
-    if (picked !== null) {
+    if (picked !== null && !inAppBrowser) {
         params.delete('cal');
         const rest = params.toString();
         history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
         const link = choices[picked];
-        if (link && !inAppBrowser) {
+        if (link) {
             window.location.href = absolute(link);
             return;
         }
@@ -1593,6 +1595,25 @@ document.addEventListener('DOMContentLoaded', function() {
             '#Intent;scheme=' + url.protocol.replace(':', '') + ';package=com.android.chrome;end';
     }
 
+    // Android, Google Calendar: the Google Calendar app, on its "new event"
+    // screen, filled in. It's Google's add-event web link, handed to the
+    // Calendar app (which opens those links). Chrome would show Google's
+    // web page instead: Chrome only hands a link to an app when the guest
+    // tapped it, and there the invitation opens it by itself.
+    // Without the app, the invitation reloads here with ?cal=google and
+    // goes on to Chrome (below).
+    function inGoogleCalendarApp() {
+        const g = new URL(absolute(googleLink));
+        return 'intent://' + g.host + '/calendar/event' + g.search +
+            '#Intent;scheme=https;package=com.google.android.calendar;' +
+            'S.browser_fallback_url=' + encodeURIComponent(invitationWith('google').href) + ';end';
+    }
+
+    function openPick(choice) {
+        if (android && choice === 'google') return inGoogleCalendarApp();
+        return inPhoneBrowser(invitationWith(choice));
+    }
+
     // Did the phone switch to Safari / Chrome? Then the page is hidden for
     // a moment. (Timers can wait until the guest comes back to the app, so
     // "is the page visible now" alone would show the tip every time.)
@@ -1603,19 +1624,33 @@ document.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('pagehide', function() { left = true; });
     window.addEventListener('blur', function() { left = true; });
 
+    function go(url) {
+        tip.hidden = true;
+        left = false;
+        window.location.href = url;
+        setTimeout(function() {
+            if (!left && document.visibilityState === 'visible') tip.hidden = false;
+        }, 1500);
+    }
+
     Object.keys(choices).forEach(function(choice) {
         const link = choices[choice];
         if (!link) return;
         link.addEventListener('click', function(e) {
             e.preventDefault();
-            tip.hidden = true;
-            left = false;
-            window.location.href = inPhoneBrowser(invitationWith(choice));
-            setTimeout(function() {
-                if (!left && document.visibilityState === 'visible') tip.hidden = false;
-            }, 1500);
+            // the pick goes in the address too, so "Open in external
+            // browser" from the app's menu carries it if nothing opens
+            history.replaceState(history.state, '', invitationWith(choice).href);
+            go(openPick(choice));
         });
     });
+
+    // Android, back here with ?cal=google: the Google Calendar app isn't
+    // on the phone, so the invitation goes on to Chrome with the pick
+    if (android && picked === 'google' && googleLink) {
+        menu.hidden = false;
+        go(inPhoneBrowser(invitationWith('google')));
+    }
 })();
 
 // ============================================
