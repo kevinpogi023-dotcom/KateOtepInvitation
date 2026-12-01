@@ -1678,11 +1678,11 @@ document.addEventListener('animationend', function(e) {
             } else if (partySpeed) {
                 duration = distance / partySpeed;
             }
-            // Phones and iPads: move as fast across the screen as on desktop
-            // (there each second slides about 9% of the screen's width);
-            // otherwise the narrow screen makes the strips feel twice as fast.
+            // Phones and iPads: each second slides 12% of the screen's width
+            // (desktop: about 9%); without this the narrow screen makes the
+            // strips race.
             if (phoneLayout()) {
-                duration = distance / (track.parentElement.clientWidth * 0.09);
+                duration = distance / (track.parentElement.clientWidth * 0.12);
             }
             track.style.animationDuration = duration + 's';
             track._loopDistance = distance;
