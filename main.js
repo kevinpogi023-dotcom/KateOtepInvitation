@@ -1535,14 +1535,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Messenger, Facebook and Instagram open the invitation in their own
     // browser, which can't add the .ics file to Calendar and isn't signed in
-    // to Google. There, the two options leave that browser:
-    // - iPhone: Apple / Outlook tries Safari (x-safari-https:, iOS 17 and
-    //   later), where the .ics shows "Add to Calendar". Google Calendar is
-    //   copied instead (see googleOnIOS below).
-    // - Android: Google Calendar opens the Google Calendar app, and Apple /
-    //   Outlook the phone's own calendar app, with the event filled in.
-    // If the page is still showing a moment later (nothing opened), a short
-    // tip explains how to open the page in the phone's browser.
+    // to Google. There, each option opens its own link in the phone's
+    // browser, where the guest is signed in to Google and the .ics can be
+    // added to the calendar:
+    // - iPhone/iPad: Safari (x-safari-https:, iOS 17 and later)
+    // - Android: Chrome
+    // If the phone didn't switch to that browser (nothing opened), a short
+    // tip explains how to open the page there.
     const ua = navigator.userAgent || '';
     const inAppBrowser = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(ua);
     if (!inAppBrowser) return;
@@ -1561,12 +1560,6 @@ document.addEventListener('DOMContentLoaded', function() {
         : 'If nothing opened: tap ⋮ at the top right, choose "Open in Chrome", then tap Add to Calendar again.';
     menu.appendChild(tip);
 
-    function showTipIfStillHere() {
-        setTimeout(function() {
-            if (document.visibilityState === 'visible') tip.hidden = false;
-        }, 1500);
-    }
-
     function absolute(link) {
         return new URL(link.getAttribute('href'), location.href).href;
     }
@@ -1575,75 +1568,47 @@ document.addEventListener('DOMContentLoaded', function() {
         return 'x-safari-' + absolute(link);   // x-safari-https://...
     }
 
-    // Android: a calendar app's "new event" screen, filled in. With a
-    // package (Google Calendar) that app opens; without one, the phone's
-    // own calendar app. If it can't open, the fallback page opens instead.
-    function inCalendarApp(pkg, fallback) {
-        const e = encodeURIComponent;
-        return 'intent:#Intent;action=android.intent.action.INSERT;' +
-            (pkg ? 'package=' + pkg + ';' : '') +
-            'type=vnd.android.cursor.item/event;' +
-            'S.title=' + e("Joseph & Kate's Wedding") + ';' +
-            'S.eventLocation=' + e('Diocesan Shrine and Parish of Saint Pio of Pietrelcina, Antipolo City') + ';' +
-            'S.description=' + e('Wedding Ceremony 3:30 PM\nCocktail Hour 6:00 PM\nDinner Reception 7:00 PM\nAfter Party 9:00 PM\n\nCeremony at the Diocesan Shrine and Parish of Saint Pio of Pietrelcina\nReception at Fernwood Gardens Antipolo\n\njosephkatewedding.com') + ';' +
-            'l.beginTime=' + Date.UTC(2027, 1, 6, 7, 30) + ';' +     // 6 Feb 2027, 3:30 PM Manila
-            'l.endTime=' + Date.UTC(2027, 1, 6, 15, 0) + ';' +       // 11:00 PM Manila
-            'S.browser_fallback_url=' + e(fallback) + ';end';
+    // Android: the link opens in Chrome (an intent:// link for Chrome),
+    // where the guest is signed in to Google and a downloaded .ics opens
+    // in the phone's calendar app. (Opening the calendar app's "new event"
+    // screen directly didn't work from Facebook on Android, Dec 2026: an
+    // app screen a link may open must be marked BROWSABLE, and that one
+    // isn't, so Google's page opened inside Facebook and failed there.)
+    // No fallback page: if Chrome doesn't open, the tip shows instead.
+    function inChrome(link) {
+        const url = new URL(absolute(link));
+        return 'intent://' + url.host + url.pathname + url.search +
+            '#Intent;scheme=' + url.protocol.replace(':', '') + ';package=com.android.chrome;end';
     }
 
-    const leaveTip = tip.textContent;
+    // Did the phone switch to Safari / Chrome? Then the page is hidden for
+    // a moment. (Timers can wait until the guest comes back to Facebook,
+    // so "is the page visible now" alone would show the tip every time.)
+    let left = false;
+    function markLeft() { if (document.visibilityState === 'hidden') left = true; }
+    document.addEventListener('visibilitychange', markLeft);
+    window.addEventListener('pagehide', function() { left = true; });
+    window.addEventListener('blur', function() { left = true; });
 
     function leaveTo(url) {
         return function(e) {
             e.preventDefault();
             tip.hidden = true;
-            tip.textContent = leaveTip;
+            left = false;
             window.location.href = url;
-            showTipIfStillHere();
+            setTimeout(function() {
+                if (!left && document.visibilityState === 'visible') tip.hidden = false;
+            }, 1500);
         };
     }
 
-    // iPhone/iPad: Facebook doesn't let the page jump to Safari, so Google
-    // Calendar would open inside Facebook, where Google's sign-in leads
-    // to a calendar page that never shows the event (tested on an iPhone
-    // 15, Dec 2026). So the link isn't opened there: it's copied, and the
-    // tip says how to open it in Safari, where it works.
-    const appName = /Instagram/i.test(ua) ? 'Instagram' : /Messenger/i.test(ua) ? 'Messenger' : 'Facebook';
-
-    function copyText(text) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            return navigator.clipboard.writeText(text).then(function() { return true; }, function() { return copyOld(text); });
-        }
-        return Promise.resolve(copyOld(text));
+    // Each option opens its own link in the phone's browser
+    // (Safari on iPhone/iPad, Chrome on Android)
+    function outside(link) {
+        return iOS ? inSafari(link) : inChrome(link);
     }
-    function copyOld(text) {
-        const box = document.createElement('textarea');
-        box.value = text;
-        box.setAttribute('readonly', '');
-        box.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
-        document.body.appendChild(box);
-        box.select();
-        box.setSelectionRange(0, text.length);
-        let ok = false;
-        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
-        box.remove();
-        return ok;
-    }
-
-    function googleOnIOS(e) {
-        e.preventDefault();
-        copyText(absolute(googleLink)).then(function(copied) {
-            tip.textContent = 'Google Calendar doesn\'t work inside ' + appName + '. ' + (copied
-                ? 'Its link is copied: open Safari, paste it in the address bar and tap Go.'
-                : 'Tap ••• at the top right, choose "Open in external browser", then tap Add to Calendar again.');
-            tip.hidden = false;
-        });
-    }
-
-    if (googleLink) googleLink.addEventListener('click', iOS ? googleOnIOS
-        : leaveTo(inCalendarApp('com.google.android.calendar', absolute(googleLink))));
-    if (icsLink) icsLink.addEventListener('click', leaveTo(iOS ? inSafari(icsLink)
-        : inCalendarApp('', absolute(googleLink))));
+    if (googleLink) googleLink.addEventListener('click', leaveTo(outside(googleLink)));
+    if (icsLink) icsLink.addEventListener('click', leaveTo(outside(icsLink)));
 })();
 
 // ============================================
