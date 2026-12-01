@@ -1690,7 +1690,7 @@ section {
 }
 
 #registry {
-    background: url('images/registry.jpg') center 56%/cover no-repeat;
+    background: url('compressedimages/registry.jpg') center 56%/cover no-repeat;
     min-height: 900px;
     position: relative;
     display: flex;
