@@ -13688,3 +13688,40 @@ html.in-app .page-scrollbar {
 html.in-app #faqs {
     border-bottom: env(safe-area-inset-bottom, 0px) solid transparent !important;
 }
+
+/* Envelope screen, Facebook on iPhone/iPad only (main.js): "Open in Safari
+   for full screen", small, under "Click to Open", in the envelope screen's style */
+.gate-safari {
+    margin-top: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    text-align: center;
+    opacity: 0;
+    animation: gateTextFadeUp 0.9s ease-out 1.9s forwards;
+}
+.gate-safari[hidden],
+.gate-safari-tip[hidden] {
+    display: none;
+}
+.gate-safari-btn {
+    padding: 0.55rem 1.1rem;
+    border: 1px solid #b7a06a;
+    border-radius: 999px;
+    background: rgba(255, 253, 247, 0.85);
+    color: #6b6a3a;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.gate-safari-tip {
+    margin: 0;
+    color: #7a7266;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.72rem;
+    line-height: 1.4;
+}

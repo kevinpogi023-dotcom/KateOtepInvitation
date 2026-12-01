@@ -1536,8 +1536,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Messenger, Facebook and Instagram open the invitation in their own
     // browser, which can't add the .ics file to Calendar and isn't signed in
     // to Google. There, the two options leave that browser:
-    // - iPhone: both open in Safari (x-safari-https:, iOS 17 and later),
-    //   where the .ics shows "Add to Calendar" and Google is signed in.
+    // - iPhone: Apple / Outlook tries Safari (x-safari-https:, iOS 17 and
+    //   later), where the .ics shows "Add to Calendar". Google Calendar is
+    //   copied instead (see googleOnIOS below).
     // - Android: Google Calendar opens the Google Calendar app, and Apple /
     //   Outlook the phone's own calendar app, with the event filled in.
     // If the page is still showing a moment later (nothing opened), a short
@@ -1590,17 +1591,57 @@ document.addEventListener('DOMContentLoaded', function() {
             'S.browser_fallback_url=' + e(fallback) + ';end';
     }
 
+    const leaveTip = tip.textContent;
+
     function leaveTo(url) {
         return function(e) {
             e.preventDefault();
             tip.hidden = true;
+            tip.textContent = leaveTip;
             window.location.href = url;
             showTipIfStillHere();
         };
     }
 
-    if (googleLink) googleLink.addEventListener('click', leaveTo(iOS ? inSafari(googleLink)
-        : inCalendarApp('com.google.android.calendar', absolute(googleLink))));
+    // iPhone/iPad: Facebook doesn't let the page jump to Safari, so Google
+    // Calendar would open inside Facebook, where Google's sign-in leads
+    // to a calendar page that never shows the event (tested on an iPhone
+    // 15, Dec 2026). So the link isn't opened there: it's copied, and the
+    // tip says how to open it in Safari, where it works.
+    const appName = /Instagram/i.test(ua) ? 'Instagram' : /Messenger/i.test(ua) ? 'Messenger' : 'Facebook';
+
+    function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text).then(function() { return true; }, function() { return copyOld(text); });
+        }
+        return Promise.resolve(copyOld(text));
+    }
+    function copyOld(text) {
+        const box = document.createElement('textarea');
+        box.value = text;
+        box.setAttribute('readonly', '');
+        box.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+        document.body.appendChild(box);
+        box.select();
+        box.setSelectionRange(0, text.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        box.remove();
+        return ok;
+    }
+
+    function googleOnIOS(e) {
+        e.preventDefault();
+        copyText(absolute(googleLink)).then(function(copied) {
+            tip.textContent = 'Google Calendar doesn\'t work inside ' + appName + '. ' + (copied
+                ? 'Its link is copied: open Safari, paste it in the address bar and tap Go.'
+                : 'Tap ••• at the top right, choose "Open in external browser", then tap Add to Calendar again.');
+            tip.hidden = false;
+        });
+    }
+
+    if (googleLink) googleLink.addEventListener('click', iOS ? googleOnIOS
+        : leaveTo(inCalendarApp('com.google.android.calendar', absolute(googleLink))));
     if (icsLink) icsLink.addEventListener('click', leaveTo(iOS ? inSafari(icsLink)
         : inCalendarApp('', absolute(googleLink))));
 })();
@@ -2480,4 +2521,32 @@ document.addEventListener('animationend', function(e) {
     window.addEventListener('load', place);
     window.addEventListener('resize', schedule);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+})();
+
+// ============================================
+// Facebook on iPhone/iPad: Facebook's own browser keeps a white bar at the
+// bottom of the screen that no page can cover (Messenger hides its bar on
+// scroll; Facebook doesn't). The envelope screen offers to move the
+// invitation to Safari (x-safari-https:, iOS 17 and later), which has no
+// such bar. If Safari doesn't open, it says how to do it from Facebook's
+// menu instead.
+// ============================================
+(function() {
+    const box = document.getElementById('gateSafari');
+    const btn = document.getElementById('gateSafariBtn');
+    const tip = document.getElementById('gateSafariTip');
+    if (!box || !btn || !tip) return;
+    const ua = navigator.userAgent || '';
+    const facebookApp = /FBAN\/FBIOS|FBIOS/.test(ua);
+    const iOS = /iPhone|iPad|iPod/.test(ua) || (/^Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
+    if (!facebookApp || !iOS) return;
+
+    box.hidden = false;
+    btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        window.location.href = 'x-safari-' + window.location.href;
+        setTimeout(function() {
+            if (document.visibilityState === 'visible') tip.hidden = false;
+        }, 1500);
+    });
 })();
