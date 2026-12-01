@@ -1533,24 +1533,41 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!wrap.contains(e.target)) closeMenu();
     });
 
-    // Messenger, Facebook and Instagram open the invitation in their own
-    // browser, which can't add the .ics file to Calendar and isn't signed in
-    // to Google. There, each option opens its own link in the phone's
-    // browser, where the guest is signed in to Google and the .ics can be
-    // added to the calendar:
-    // - iPhone/iPad: Safari (x-safari-https:, iOS 17 and later)
-    // - Android: Chrome
-    // If the phone didn't switch to that browser (nothing opened), a short
-    // tip explains how to open the page there.
+    // Add to Calendar works in Safari and Chrome, but not inside the
+    // Facebook, Messenger or Instagram app's own browser. There, tapping an
+    // option reopens the invitation in the phone's browser (Safari on
+    // iPhone/iPad, Chrome on Android) with ?cal=google or ?cal=apple, and
+    // the invitation then does what the guest picked (below). If the phone
+    // didn't switch browsers, a short tip explains how to do it by hand.
     const ua = navigator.userAgent || '';
     const inAppBrowser = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(ua);
-    if (!inAppBrowser) return;
     const iOS = /iPhone|iPad|iPod/.test(ua) || (/^Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
     const android = /Android/i.test(ua);
-    if (!iOS && !android) return;
-
     const googleLink = document.getElementById('addToCalendarGoogle');
     const icsLink = document.getElementById('addToCalendarIcs');
+    const choices = { google: googleLink, apple: icsLink };
+
+    function absolute(link) {
+        return new URL(link.getAttribute('href'), location.href).href;
+    }
+
+    // Opened with ?cal=... (from the app's browser): go straight to the
+    // option the guest picked. The ?cal= is taken off the address first, so
+    // coming back to the invitation or reloading it doesn't do it again.
+    const params = new URLSearchParams(location.search);
+    const picked = params.get('cal');
+    if (picked !== null) {
+        params.delete('cal');
+        const rest = params.toString();
+        history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+        const link = choices[picked];
+        if (link && !inAppBrowser) {
+            window.location.href = absolute(link);
+            return;
+        }
+    }
+
+    if (!inAppBrowser || (!iOS && !android)) return;
 
     const tip = document.createElement('p');
     tip.className = 'add-to-calendar-tip';
@@ -1560,55 +1577,45 @@ document.addEventListener('DOMContentLoaded', function() {
         : 'If nothing opened: tap ⋮ at the top right, choose "Open in Chrome", then tap Add to Calendar again.';
     menu.appendChild(tip);
 
-    function absolute(link) {
-        return new URL(link.getAttribute('href'), location.href).href;
+    // This invitation's address, with the guest's pick added
+    function invitationWith(choice) {
+        const url = new URL(location.href);
+        url.hash = '';
+        url.searchParams.set('cal', choice);
+        return url;
     }
 
-    function inSafari(link) {
-        return 'x-safari-' + absolute(link);   // x-safari-https://...
-    }
-
-    // Android: the link opens in Chrome (an intent:// link for Chrome),
-    // where the guest is signed in to Google and a downloaded .ics opens
-    // in the phone's calendar app. (Opening the calendar app's "new event"
-    // screen directly didn't work from Facebook on Android, Dec 2026: an
-    // app screen a link may open must be marked BROWSABLE, and that one
-    // isn't, so Google's page opened inside Facebook and failed there.)
-    // No fallback page: if Chrome doesn't open, the tip shows instead.
-    function inChrome(link) {
-        const url = new URL(absolute(link));
+    // iPhone/iPad: Safari (x-safari-https:, iOS 17 and later).
+    // Android: Chrome (an intent:// link for Chrome).
+    function inPhoneBrowser(url) {
+        if (iOS) return 'x-safari-' + url.href;
         return 'intent://' + url.host + url.pathname + url.search +
             '#Intent;scheme=' + url.protocol.replace(':', '') + ';package=com.android.chrome;end';
     }
 
     // Did the phone switch to Safari / Chrome? Then the page is hidden for
-    // a moment. (Timers can wait until the guest comes back to Facebook,
-    // so "is the page visible now" alone would show the tip every time.)
+    // a moment. (Timers can wait until the guest comes back to the app, so
+    // "is the page visible now" alone would show the tip every time.)
     let left = false;
-    function markLeft() { if (document.visibilityState === 'hidden') left = true; }
-    document.addEventListener('visibilitychange', markLeft);
+    document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') left = true;
+    });
     window.addEventListener('pagehide', function() { left = true; });
     window.addEventListener('blur', function() { left = true; });
 
-    function leaveTo(url) {
-        return function(e) {
+    Object.keys(choices).forEach(function(choice) {
+        const link = choices[choice];
+        if (!link) return;
+        link.addEventListener('click', function(e) {
             e.preventDefault();
             tip.hidden = true;
             left = false;
-            window.location.href = url;
+            window.location.href = inPhoneBrowser(invitationWith(choice));
             setTimeout(function() {
                 if (!left && document.visibilityState === 'visible') tip.hidden = false;
             }, 1500);
-        };
-    }
-
-    // Each option opens its own link in the phone's browser
-    // (Safari on iPhone/iPad, Chrome on Android)
-    function outside(link) {
-        return iOS ? inSafari(link) : inChrome(link);
-    }
-    if (googleLink) googleLink.addEventListener('click', leaveTo(outside(googleLink)));
-    if (icsLink) icsLink.addEventListener('click', leaveTo(outside(icsLink)));
+        });
+    });
 })();
 
 // ============================================
