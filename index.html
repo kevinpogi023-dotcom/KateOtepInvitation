@@ -21,33 +21,6 @@
             if (/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(ua)) {
                 document.documentElement.classList.add('in-app');
                 meta.setAttribute('content', meta.getAttribute('content') + ', viewport-fit=cover');
-
-                /* ...and the invitation moves itself to the phone's own browser
-                   straight away (Safari on iPhone/iPad, Chrome on Android),
-                   where there's no white bar and Add to Calendar works. If the
-                   app doesn't let it, it simply stays here.
-                   Not when it's already on its way somewhere: ?cal= (Add to
-                   Calendar, main.js) or ?iab=stay (Chrome isn't on the phone). */
-                var search = location.search;
-                if (!/[?&](cal|iab)=/.test(search)) {
-                    // iPhone / iPad system version: "iPhone OS 18_5", "CPU OS 17_0"
-                    // (iPad), "iPadOS 17_0" (Instagram), or the app's own FBSV/17.0
-                    // (iPads that show up as a Mac have only that)
-                    var iosVersion = /(?:OS |FBSV\/)(\d+)[._]/.exec(ua);
-                    if (iOS && iosVersion && +iosVersion[1] >= 17) {
-                        // x-safari-https://... opens Safari (iOS 17 and later)
-                        location.href = 'x-safari-' + location.href;
-                    } else if (/Android/i.test(ua)) {
-                        // Chrome; without Chrome, the invitation reloads here
-                        // with ?iab=stay and stays
-                        var stay = location.origin + location.pathname +
-                            (search ? search + '&' : '?') + 'iab=stay' + location.hash;
-                        location.href = 'intent://' + location.host + location.pathname + search +
-                            '#Intent;scheme=' + location.protocol.replace(':', '') +
-                            ';package=com.android.chrome;S.browser_fallback_url=' +
-                            encodeURIComponent(stay) + ';end';
-                    }
-                }
             }
         })();
     </script>
